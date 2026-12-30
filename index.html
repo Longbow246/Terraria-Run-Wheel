@@ -1,0 +1,2987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terraria Fate Spinner — Mod, Class, World & Character Randomizer</title>
+  <meta name="description" content="Interactive Terraria & tModLoader playthrough roulette! Spin for Vanilla, Calamity, Thorium, or Fargo's Souls, roll your class, generate world settings (Revengeance, Death, Eternity, Masochist, Secret Seeds), and export a pixel character PNG Run Card." />
+  <meta name="keywords" content="Terraria, tModLoader, Calamity, Thorium, Fargo's Souls, Wheel Spinner, Randomizer, Challenge Run, Character Creator" />
+  <meta name="theme-color" content="#0b0f22" />
+
+  <!-- Open Graph / Discord / Reddit / itch.io Embed Metadata -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Terraria Fate Spinner — Mod, Class & Run Generator" />
+  <meta property="og:description" content="Spin the cosmic wheels to decide your next Terraria or tModLoader playthrough! Includes Calamity, Thorium, Fargo's Souls, World & Secret Seed Gen, OBS Chroma Mode, and a live Character Creator with PNG Run Card export." />
+
+  <!-- Twitter / X Card Metadata -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Terraria Fate Spinner — Mod, Class & Run Generator" />
+  <meta name="twitter:description" content="Interactive Terraria & tModLoader wheel spinner for Mods, Classes, World Difficulty/Seeds, and Random Character creation." />
+
+  <!-- Inline Pixel-Art Terraria Purity Tree & Star SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' shape-rendering='crispEdges'%3E%3Crect width='32' height='32' rx='6' fill='%230b0f22'/%3E%3Crect x='1' y='1' width='30' height='30' rx='5' fill='none' stroke='%23f2c94c' stroke-width='2'/%3E%3Crect x='14' y='18' width='4' height='10' fill='%238c5230'/%3E%3Crect x='15' y='18' width='2' height='10' fill='%23a86840'/%3E%3Crect x='8' y='12' width='16' height='7' fill='%231e824c'/%3E%3Crect x='10' y='7' width='12' height='6' fill='%2327ae60'/%3E%3Crect x='12' y='4' width='8' height='4' fill='%232ecc71'/%3E%3Crect x='15' y='1' width='2' height='4' fill='%23ffe680'/%3E%3Crect x='14' y='2' width='4' height='2' fill='%23f2c94c'/%3E%3Crect x='6' y='28' width='20' height='3' fill='%232ecc71'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts for authentic retro Terraria pixel typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS for responsive layout & utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================================
+       TERRARIA RETRO UI & PIXEL STYLING
+       ========================================================================= */
+    :root {
+      --terraria-bg-deep: #0b0f22;
+      --terraria-panel: rgba(24, 31, 62, 0.90);
+      --terraria-panel-dark: rgba(15, 20, 42, 0.94);
+      --terraria-border-outer: #080b18;
+      --terraria-border-inner: #576ec2;
+      --terraria-border-highlight: #8098f0;
+      --terraria-gold: #f2c94c;
+      --terraria-gold-bright: #ffe680;
+      --terraria-gold-dark: #9c7216;
+      --terraria-text-shadow: 2px 2px 0px #080b18;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--terraria-bg-deep);
+      color: #f3f6ff;
+      font-family: 'Silkscreen', monospace;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-pixel-header {
+      font-family: 'Press Start 2P', monospace;
+      text-shadow: 3px 3px 0px #080b18, -1px -1px 0px #080b18, 1px -1px 0px #080b18, -1px 1px 0px #080b18;
+      line-height: 1.4;
+    }
+
+    .font-pixel-sub {
+      font-family: 'Silkscreen', monospace;
+      text-shadow: var(--terraria-text-shadow);
+    }
+
+    .font-pixel-body {
+      font-family: 'VT323', monospace;
+      text-shadow: 1px 1px 0px #080b18;
+    }
+
+    /* Classic Terraria Inventory / Dialog Box Frame */
+    .terraria-box {
+      background: linear-gradient(180deg, rgba(31, 40, 80, 0.92) 0%, rgba(18, 24, 51, 0.95) 100%);
+      border: 3px solid var(--terraria-border-outer);
+      box-shadow:
+        inset 0 0 0 3px var(--terraria-border-inner),
+        inset 0 0 0 5px #2c386b,
+        0 10px 25px rgba(0, 0, 0, 0.65);
+      border-radius: 10px;
+      position: relative;
+      transition: transform 0.2s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .terraria-box-gold {
+      background: linear-gradient(180deg, rgba(44, 38, 26, 0.95) 0%, rgba(25, 22, 18, 0.97) 100%);
+      border: 3px solid #120d05;
+      box-shadow:
+        inset 0 0 0 3px var(--terraria-gold),
+        inset 0 0 0 5px var(--terraria-gold-dark),
+        0 12px 30px rgba(0, 0, 0, 0.75),
+        0 0 25px rgba(242, 201, 76, 0.25);
+      border-radius: 10px;
+    }
+
+    .terraria-box-active {
+      box-shadow:
+        inset 0 0 0 3px var(--terraria-gold),
+        inset 0 0 0 5px #785b18,
+        0 0 24px rgba(242, 201, 76, 0.35),
+        0 10px 25px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Terraria Beveled Buttons */
+    .terraria-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.03em;
+      padding: 12px 16px;
+      border-radius: 8px;
+      border: 3px solid #080b18;
+      background: linear-gradient(180deg, #3e5299 0%, #263366 100%);
+      box-shadow:
+        inset 0 3px 0 #6c84db,
+        inset 0 -3px 0 #182147,
+        0 4px 0 #080b18;
+      color: #ffffff;
+      text-shadow: 2px 2px 0 #080b18;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.08s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .terraria-btn:hover:not(:disabled) {
+      filter: brightness(1.14);
+      color: var(--terraria-gold-bright);
+      box-shadow:
+        inset 0 3px 0 #89a0f5,
+        inset 0 -3px 0 #1d2854,
+        0 4px 0 #080b18,
+        0 0 14px rgba(137, 160, 245, 0.45);
+    }
+
+    .terraria-btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow:
+        inset 0 2px 0 #6c84db,
+        0 1px 0 #080b18;
+    }
+
+    .terraria-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+    }
+
+    .terraria-btn-gold {
+      background: linear-gradient(180deg, #e5b535 0%, #b37d12 100%);
+      box-shadow:
+        inset 0 3px 0 #ffe98a,
+        inset 0 -3px 0 #734d05,
+        0 4px 0 #080b18;
+      color: #fffdf5;
+    }
+
+    .terraria-btn-gold:hover:not(:disabled) {
+      color: #ffffff;
+      box-shadow:
+        inset 0 3px 0 #fff1b3,
+        inset 0 -3px 0 #875b08,
+        0 4px 0 #080b18,
+        0 0 18px rgba(255, 224, 102, 0.6);
+    }
+
+    .terraria-btn-emerald {
+      background: linear-gradient(180deg, #1f9d74 0%, #116348 100%);
+      box-shadow:
+        inset 0 3px 0 #56e3b4,
+        inset 0 -3px 0 #0a3d2c,
+        0 4px 0 #080b18;
+    }
+
+    /* Quick-select Mod Pills */
+    .mod-pill {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.72rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 2px solid #080b18;
+      background: rgba(16, 22, 46, 0.85);
+      box-shadow: inset 0 0 0 2px #3b4b8a;
+      color: #cbd5f5;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mod-pill:hover {
+      border-color: var(--terraria-gold);
+      color: var(--terraria-gold-bright);
+      transform: translateY(-1px);
+    }
+
+    .mod-pill.active {
+      background: rgba(66, 54, 24, 0.92);
+      box-shadow: inset 0 0 0 2px var(--terraria-gold);
+      color: var(--terraria-gold-bright);
+    }
+
+    /* Terraria Styled Mod Dropdown Select */
+    .terraria-select {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.78rem;
+      padding: 8px 34px 8px 12px;
+      border-radius: 7px;
+      border: 2px solid #080b18;
+      background-color: #101633;
+      box-shadow: inset 0 0 0 2px #4c62b5, 0 3px 0 #080b18;
+      color: #ffe680;
+      cursor: pointer;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23ffe680' d='M2 4l4 4 4-4z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .terraria-select:hover:not(:disabled),
+    .terraria-select:focus:not(:disabled) {
+      border-color: var(--terraria-gold);
+      box-shadow: inset 0 0 0 2px var(--terraria-gold), 0 3px 0 #080b18;
+    }
+
+    .terraria-select:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Atmospheric Canvas Backdrop */
+    #bgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: auto;
+    }
+
+    /* OBS Chroma Key Green Mode */
+    body.obs-chroma-mode {
+      background-color: #00b140 !important;
+    }
+    body.obs-chroma-mode #bgCanvas {
+      display: none !important;
+    }
+
+    /* Lock/Pin Toggle Button */
+    .lock-pin-btn {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.68rem;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 2px solid #080b18;
+      background: #141c3d;
+      color: #9fb1eb;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .lock-pin-btn:hover {
+      border-color: var(--terraria-gold);
+      color: var(--terraria-gold-bright);
+    }
+    .lock-pin-btn.locked {
+      background: #473612;
+      border-color: var(--terraria-gold);
+      color: #ffe680;
+      box-shadow: inset 0 0 0 1px var(--terraria-gold);
+    }
+
+    /* Clean Stage Pill Badge without drop-shadow */
+    .stage-badge {
+      text-shadow: none !important;
+      box-shadow: none !important;
+    }
+
+    /* Wheel Stage Container & Pointer */
+    .wheel-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 310px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 640px) {
+      .wheel-wrapper {
+        max-width: 335px;
+      }
+    }
+
+    .wheel-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+      border-radius: 50%;
+      filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.75));
+      transition: transform 0.2s ease;
+    }
+
+    .wheel-canvas:hover:not(.locked-canvas) {
+      transform: scale(1.015);
+    }
+
+    /* Screen Transitions */
+    .screen-view {
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .screen-hidden {
+      display: none !important;
+    }
+
+    /* Color Swatch Badge for Character Sheet */
+    .color-swatch {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 2px solid #080b18;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+      vertical-align: middle;
+      flex-shrink: 0;
+    }
+
+    /* Clickable Color Copy Pill */
+    .color-copy-btn {
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(11, 16, 38, 0.72);
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .color-copy-btn:hover {
+      border-color: var(--terraria-gold);
+      background: rgba(45, 38, 22, 0.9);
+      transform: translateY(-1px);
+    }
+
+    .color-copy-btn:active {
+      transform: translateY(1px);
+    }
+
+    /* Modal Backdrop */
+    .terraria-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 20, 0.82);
+      backdrop-filter: blur(3px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .wheel-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+      border-radius: 50%;
+      filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.75));
+      transition: transform 0.2s ease;
+    }
+
+    .wheel-canvas:hover:not(.locked-canvas) {
+      transform: scale(1.015);
+    }
+
+    /* Locked Overlay for Stage 2 */
+    .locked-overlay {
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      background: rgba(10, 14, 30, 0.78);
+      backdrop-filter: blur(2px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 15;
+      border: 3px dashed #4b5d9e;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .locked-overlay.unlocked {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Custom Scrollbar for Roll History */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d1226;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #475aa3;
+      border-radius: 4px;
+      border: 1px solid #080b18;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--terraria-gold);
+    }
+
+    /* Subtle Floating Animation */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float {
+      animation: floatSlow 3.2s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      70% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="relative antialiased min-h-screen flex flex-col justify-between">
+  <!-- Layered Terraria Night/Twilight Sky & Floating Island Canvas Backdrop -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- Main Viewport Container (Fits cleanly without scrolling between wheels) -->
+  <div class="relative z-10 w-full max-w-4xl mx-auto px-3 sm:px-6 py-3 sm:py-5 flex-1 flex flex-col justify-center">
+
+    <!-- Persistent Top Utility Bar (Visible on Stage 1 & Stage 2) -->
+    <nav id="topNavBar" class="screen-hidden terraria-box px-3 sm:px-4 py-2.5 mb-3 sm:mb-4 flex items-center justify-between gap-2">
+      <button id="backBtn" class="terraria-btn py-2 px-3 text-[10px] sm:text-xs" title="Go Back">
+        <span id="backBtnLabel">← TITLE</span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <span class="hidden sm:inline font-pixel-header text-[11px] text-[#ffe680]">TERRARIA FATE SPINNER</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="navObsBtn" class="terraria-btn py-2 px-2.5 text-[10px] sm:text-xs" title="Toggle OBS Chroma Key Green Background">
+          <span class="obs-label">🟩 OBS</span>
+        </button>
+        <button id="navHistoryBtn" class="terraria-btn py-2 px-3 text-[10px] sm:text-xs" title="View Adventure Log">
+          <span>📜 LOG (<span id="navHistoryCount">0</span>)</span>
+        </button>
+        <button id="navMuteBtn" class="terraria-btn py-2 px-3 text-[10px] sm:text-xs" title="Toggle Retro Chiptune SFX">
+          <span class="mute-label">🔊 ON</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- =====================================================================
+         SCREEN 0: TERRARIA TITLE SCREEN
+         ===================================================================== -->
+    <section id="screenTitle" class="screen-view terraria-box p-6 sm:p-10 text-center animate-pop my-auto">
+      <!-- Pixel Terraria Tree & Star Emblem -->
+      <div class="w-20 h-20 sm:w-24 sm:h-24 mx-auto mb-5 rounded-xl bg-[#111733] border-3 border-[#080b18] shadow-[inset_0_0_0_3px_#f2c94c,0_8px_20px_rgba(0,0,0,0.7)] flex items-center justify-center animate-float">
+        <svg viewBox="0 0 32 32" class="w-14 h-14 sm:w-16 sm:h-16" shape-rendering="crispEdges">
+          <rect x="14" y="18" width="4" height="10" fill="#8c5230"/>
+          <rect x="15" y="18" width="2" height="10" fill="#a86840"/>
+          <rect x="8" y="12" width="16" height="7" fill="#1e824c"/>
+          <rect x="10" y="7" width="12" height="6" fill="#27ae60"/>
+          <rect x="12" y="4" width="8" height="4" fill="#2ecc71"/>
+          <rect x="15" y="1" width="2" height="4" fill="#ffe680"/>
+          <rect x="14" y="2" width="4" height="2" fill="#f2c94c"/>
+          <rect x="6" y="28" width="20" height="3" fill="#2ecc71"/>
+        </svg>
+      </div>
+
+      <div class="inline-block px-3 py-1 mb-3 rounded bg-[#101633] border border-[#f2c94c]/60">
+        <span class="text-xs sm:text-sm uppercase tracking-widest text-[#f2c94c] font-pixel-sub">
+          ✦ tModLoader Playthrough Roulette ✦
+        </span>
+      </div>
+
+      <h1 class="font-pixel-header text-xl sm:text-3xl md:text-4xl text-[#ffe680] mb-3 tracking-wide">
+        TERRARIA<br class="sm:hidden"> FATE SPINNER
+      </h1>
+
+      <p class="font-pixel-body text-xl sm:text-2xl text-[#cbd5f5] max-w-xl mx-auto mb-7 leading-snug">
+        Let the cosmic wheels decide your next modded playthrough! Roll your Content Mod, uncover your Class, and forge your Character.
+      </p>
+      <!-- Mod Roster Preview Badges (Vanilla + 3 Main Content Mods) -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 mb-8">
+        <span class="px-3 py-1 rounded bg-[#2e7d32]/85 border border-[#81c784]/70 text-xs font-pixel-sub text-white">Vanilla</span>
+        <span class="px-3 py-1 rounded bg-[#b8252a]/85 border border-[#f2c94c]/70 text-xs font-pixel-sub text-white">Calamity</span>
+        <span class="px-3 py-1 rounded bg-[#00897b]/85 border border-[#80cbc4]/70 text-xs font-pixel-sub text-white">Thorium</span>
+        <span class="px-3 py-1 rounded bg-[#d97706]/85 border border-[#fde047]/70 text-xs font-pixel-sub text-white">Fargo's Souls</span>
+      </div>
+
+      <!-- Primary Title Actions -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5 max-w-md mx-auto">
+        <button id="startRunBtn" class="terraria-btn terraria-btn-gold w-full sm:w-auto flex-1 py-4 px-6 text-xs sm:text-sm">
+          <span>⚔️ START RUN</span>
+        </button>
+      </div>
+
+      <!-- Secondary Title Controls: OBS Chroma, Sound Toggle & Adventure Log -->
+      <div class="flex flex-wrap items-center justify-center gap-3 mt-4">
+        <button id="titleObsBtn" class="terraria-btn py-2.5 px-4 text-[10px] sm:text-xs" title="Switch background to OBS Chroma Key Green (#00b140)">
+          <span class="obs-label">🟩 OBS CHROMA: OFF</span>
+        </button>
+        <button id="titleMuteBtn" class="terraria-btn py-2.5 px-4 text-[10px] sm:text-xs">
+          <span class="mute-label">🔊 SOUND: ON</span>
+        </button>
+        <button id="titleHistoryBtn" class="terraria-btn py-2.5 px-4 text-[10px] sm:text-xs">
+          <span>📜 ADVENTURE LOG (<span id="titleHistoryCount">0</span>)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 1: CONTENT MOD WHEEL (ONLY MOD WHEEL VISIBLE)
+         ===================================================================== -->
+    <section id="screenMod" class="screen-hidden screen-view terraria-box terraria-box-active p-4 sm:p-6 animate-pop">
+      <!-- Stage Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b-2 border-[#2d3b75]">
+        <div class="flex items-center gap-2.5">
+          <span class="stage-badge px-2.5 py-1 rounded bg-[#f2c94c] text-[#080b18] font-pixel-header text-[10px]">STAGE 1 OF 4</span>
+          <h2 class="font-pixel-header text-xs sm:text-base text-white">CHOOSE CONTENT MOD</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="lockModBtn" class="lock-pin-btn" title="Pin/Lock Mod across re-rolls">
+            <span>🔓 UNLOCKED</span>
+          </button>
+          <span id="stage1Status" class="font-pixel-sub text-xs text-[#ffe680]">SPIN OR PICK MOD</span>
+        </div>
+      </div>
+
+      <!-- Quick-Select Mod Dropdown -->
+      <div class="flex flex-wrap items-center justify-center gap-2.5 mb-3">
+        <label for="modSelectDropdown" class="font-pixel-sub text-xs text-[#cbd5f5]">Or Choose Mod:</label>
+        <select id="modSelectDropdown" class="terraria-select" aria-label="Choose a Terraria content mod directly">
+          <option value="">-- Select a Mod --</option>
+        </select>
+      </div>
+
+      <!-- Mod Wheel Canvas -->
+      <div class="wheel-wrapper my-2">
+        <canvas id="modWheelCanvas" class="wheel-canvas" title="Click to spin the Content Mod Wheel!"></canvas>
+      </div>
+
+      <!-- Stage 1 Footer Controls -->
+      <div class="mt-4 pt-3 border-t-2 border-[#2d3b75] flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="text-center sm:text-left">
+          <span class="block text-[11px] text-[#8fa2de] uppercase">Chosen Mod:</span>
+          <span id="selectedModLabel" class="font-pixel-sub text-base sm:text-xl font-bold text-[#ffe680]">— None Yet —</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
+          <button id="spinModBtn" class="terraria-btn terraria-btn-gold flex-1 sm:flex-initial">
+            <span>🎡 SPIN MOD</span>
+          </button>
+          <button id="proceedToClassBtn" class="terraria-btn terraria-btn-emerald hidden flex-1 sm:flex-initial">
+            <span>NEXT: CLASS WHEEL →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 2: DYNAMIC CLASS WHEEL (APPEARS ONLY AFTER MOD IS CHOSEN)
+         ===================================================================== -->
+    <section id="screenClass" class="screen-hidden screen-view terraria-box terraria-box-active p-4 sm:p-6 animate-pop">
+      <!-- Stage Header with Selected Mod Badge -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b-2 border-[#2d3b75]">
+        <div class="flex items-center gap-2.5">
+          <span class="stage-badge px-2.5 py-1 rounded bg-[#f2c94c] text-[#080b18] font-pixel-header text-[10px]">STAGE 2 OF 4</span>
+          <h2 class="font-pixel-header text-xs sm:text-base text-white">CLASS DESTINY</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="lockClassBtn" class="lock-pin-btn" title="Pin/Lock Class across re-rolls">
+            <span>🔓 UNLOCKED</span>
+          </button>
+          <div id="activeModBadge" class="px-2.5 py-1 rounded bg-[#263366] border border-[#f2c94c] font-pixel-sub text-xs text-[#ffe680]">
+            Mod: Calamity
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Class Roster Hint & Direct Class Dropdown -->
+      <div class="text-center mb-3 space-y-2">
+        <p id="classRosterSubtitle" class="font-pixel-body text-lg sm:text-xl text-[#b8c6f2]">
+          Spin to reveal your class for this playthrough!
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <label for="classSelectDropdown" class="font-pixel-sub text-xs text-[#cbd5f5]">Or Choose Class:</label>
+          <select id="classSelectDropdown" class="terraria-select" aria-label="Choose a Terraria class directly">
+            <option value="">-- Select a Class --</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Class Wheel Canvas -->
+      <div class="wheel-wrapper my-2">
+        <canvas id="classWheelCanvas" class="wheel-canvas" title="Click to spin the Class Wheel!"></canvas>
+      </div>
+
+      <!-- Stage 2 Spin Controls (Shown before Class is locked in) -->
+      <div id="stage2SpinFooter" class="mt-4 pt-3 border-t-2 border-[#2d3b75] flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="text-center sm:text-left">
+          <span class="block text-[11px] text-[#8fa2de] uppercase">Chosen Class:</span>
+          <span id="selectedClassLabel" class="font-pixel-sub text-base sm:text-xl font-bold text-[#ffe680]">— Ready to Spin —</span>
+        </div>
+
+        <button id="spinClassBtn" class="terraria-btn terraria-btn-gold w-full sm:w-auto">
+          <span>⚔️ SPIN CLASS</span>
+        </button>
+      </div>
+
+      <!-- Sealed Destiny Banner (Appears in-place once Class Wheel lands) -->
+      <div id="resultBanner" class="hidden mt-4 terraria-box-gold p-4 animate-pop">
+        <div class="flex flex-col sm:flex-row items-center justify-between gap-3.5 text-center sm:text-left">
+          <div class="flex flex-col sm:flex-row items-center gap-3">
+            <div id="resultClassIcon" class="w-12 h-12 rounded-xl bg-[#14110b] border-2 border-[#f2c94c] flex items-center justify-center shrink-0">
+              <!-- SVG injected dynamically -->
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded bg-[#f2c94c] text-[#120d05] font-pixel-header text-[9px]">CLASS CHOSEN</span>
+                <span id="resultModTag" class="font-pixel-sub text-xs text-[#ffe680]">Calamity</span>
+              </div>
+              <h3 id="resultHeadline" class="font-pixel-header text-xs sm:text-base text-white mb-0.5">
+                CALAMITY — ROGUE
+              </h3>
+              <p id="resultFlavorTip" class="font-pixel-body text-base sm:text-lg text-[#d6ccb8] leading-tight">
+                Build up Stealth meters and unleash devastating Stealth Strikes!
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2 w-full sm:w-auto shrink-0">
+            <!-- Post-Class Action Buttons (Consistent Order: Re-spin first, Next second) -->
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+              <button id="rerollClassBtn" class="terraria-btn terraria-btn-emerald py-2 px-3 text-[10px] sm:text-xs">
+                <span>🔄 RE-ROLL CLASS</span>
+              </button>
+              <button id="proceedToWorldBtn" class="terraria-btn terraria-btn-gold py-2 px-3.5 text-[10px] sm:text-xs">
+                <span>NEXT: WORLD GEN →</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 3: WORLD GENERATOR, MOD DIFFICULTIES, SECRET SEEDS & STAKES
+         ===================================================================== -->
+    <section id="screenWorld" class="screen-hidden screen-view terraria-box terraria-box-active p-4 sm:p-6 animate-pop">
+      <!-- Stage Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b-2 border-[#2d3b75]">
+        <div class="flex items-center gap-2.5">
+          <span class="stage-badge px-2.5 py-1 rounded bg-[#f2c94c] text-[#080b18] font-pixel-header text-[10px]">STAGE 3 OF 4</span>
+          <h2 class="font-pixel-header text-xs sm:text-base text-white">WORLD GENERATOR</h2>
+        </div>
+        <div id="worldModContextBadge" class="px-2.5 py-1 rounded bg-[#263366] border border-[#f2c94c] font-pixel-sub text-xs text-[#ffe680]">
+          Calamity • Rogue
+        </div>
+      </div>
+
+      <!-- 2x2 World Parameter Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+        <!-- Card 1: Base Difficulty & Mod-Specific Difficulty -->
+        <div class="bg-[#0e142e]/95 border-2 border-[#2d3b75] rounded-lg p-3 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-pixel-header text-[10px] text-[#ffe680]">⚔️ DIFFICULTY & MODE</span>
+            <button type="button" id="lockDifficultyBtn" class="lock-pin-btn" title="Lock Difficulty & Mod Mode">
+              <span>🔓</span>
+            </button>
+          </div>
+          <div class="space-y-2">
+            <div>
+              <label for="baseDifficultySelect" class="block text-[11px] text-[#9fb1eb] mb-1">World Difficulty:</label>
+              <select id="baseDifficultySelect" class="terraria-select w-full text-xs">
+                <option value="Classic">Classic</option>
+                <option value="Expert">Expert</option>
+                <option value="Master">Master</option>
+              </select>
+            </div>
+            <div id="modModeWrapper">
+              <label id="modModeLabel" for="modDifficultySelect" class="block text-[11px] text-[#9fb1eb] mb-1">Mod Difficulty:</label>
+              <select id="modDifficultySelect" class="terraria-select w-full text-xs">
+                <!-- Dynamically populated for Calamity (Revengeance / Death) or Fargo's (Eternity / Masochist) -->
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: World Size & World Evil -->
+        <div class="bg-[#0e142e]/95 border-2 border-[#2d3b75] rounded-lg p-3 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-pixel-header text-[10px] text-[#ffe680]">🌍 SIZE & BIOME EVIL</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="lockSizeBtn" class="lock-pin-btn" title="Lock World Size">
+                <span>🔓 SIZE</span>
+              </button>
+              <button type="button" id="lockEvilBtn" class="lock-pin-btn" title="Lock World Evil">
+                <span>🔓 EVIL</span>
+              </button>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div>
+              <label for="worldSizeSelect" class="block text-[11px] text-[#9fb1eb] mb-1">World Size:</label>
+              <select id="worldSizeSelect" class="terraria-select w-full text-xs">
+                <option value="Small">Small</option>
+                <option value="Medium">Medium</option>
+                <option value="Large">Large</option>
+              </select>
+            </div>
+            <div>
+              <label for="worldEvilSelect" class="block text-[11px] text-[#9fb1eb] mb-1">World Evil:</label>
+              <select id="worldEvilSelect" class="terraria-select w-full text-xs">
+                <option value="Corruption">Corruption</option>
+                <option value="Crimson">Crimson</option>
+                <option value="Random">Random</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: Secret Seed Roller -->
+        <div class="bg-[#0e142e]/95 border-2 border-[#2d3b75] rounded-lg p-3 flex flex-col justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span class="font-pixel-header text-[10px] text-[#ffe680]">🌱 SECRET SEED</span>
+            <div class="flex items-center gap-1.5">
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-[#cbd5f5] cursor-pointer">
+                <input type="checkbox" id="includeSecretSeedChk" class="accent-[#f2c94c] w-3.5 h-3.5 cursor-pointer" />
+                <span>Include Chaos</span>
+              </label>
+              <button type="button" id="lockSeedBtn" class="lock-pin-btn" title="Lock Secret Seed">
+                <span>🔓</span>
+              </button>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <select id="secretSeedSelect" class="terraria-select w-full text-xs">
+              <!-- Populated via JS -->
+            </select>
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded bg-[#161f45] border border-[#2c3b73]">
+              <span id="seedStringDisplay" class="font-mono text-xs text-[#55efc4] truncate">Standard Random Seed</span>
+              <button type="button" id="copySeedBtn" class="color-copy-btn text-[10px] text-[#ffe680] shrink-0" title="Copy Seed String">
+                📋 COPY
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 4: Optional Stream Challenge Modifier -->
+        <div class="bg-[#0e142e]/95 border-2 border-[#2d3b75] rounded-lg p-3 flex flex-col justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <span class="font-pixel-header text-[10px] text-[#ffe680]">🔥 STREAM STAKES</span>
+            <div class="flex items-center gap-1.5">
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-[#cbd5f5] cursor-pointer">
+                <input type="checkbox" id="includeChallengeChk" class="accent-[#f2c94c] w-3.5 h-3.5 cursor-pointer" />
+                <span>Roll Stakes</span>
+              </label>
+              <button type="button" id="lockChallengeBtn" class="lock-pin-btn" title="Lock Challenge Modifier">
+                <span>🔓</span>
+              </button>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <select id="challengeSelect" class="terraria-select w-full text-xs">
+              <!-- Populated via JS -->
+            </select>
+            <div class="flex items-center justify-between gap-2">
+              <p id="challengeDescDisplay" class="font-pixel-body text-base text-[#cbd5f5] leading-tight">
+                Standard playthrough rules—no extra restrictions.
+              </p>
+              <button type="button" id="rollChallengeOnlyBtn" class="terraria-btn py-1.5 px-2.5 text-[9px] shrink-0" title="Roll a random stream challenge">
+                🎲 ROLL
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stage 3 Footer Controls (Consistent Order: Roll World first, Next second) -->
+      <div class="mt-3 pt-3 border-t-2 border-[#2d3b75] flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="text-center sm:text-left">
+          <span class="block text-[11px] text-[#8fa2de] uppercase">World Summary:</span>
+          <span id="worldSummaryPreview" class="font-pixel-sub text-xs sm:text-sm font-bold text-[#ffe680]">
+            Medium • Crimson • Expert (Revengeance)
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2.5 w-full sm:w-auto">
+          <button id="rollWorldBtn" class="terraria-btn terraria-btn-emerald flex-1 sm:flex-initial">
+            <span>🎲 ROLL WORLD</span>
+          </button>
+          <button id="proceedToCharBtn" class="terraria-btn terraria-btn-gold flex-1 sm:flex-initial">
+            <span>NEXT: CHARACTER →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SCREEN 4: RANDOM CHARACTER CREATOR & COMPLETE PLAYTHROUGH SUMMARY
+         ===================================================================== -->
+    <section id="screenCharacter" class="screen-hidden screen-view terraria-box terraria-box-active p-4 sm:p-5 animate-pop">
+      <!-- Stage Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2 border-b-2 border-[#2d3b75]">
+        <div class="flex items-center gap-2.5">
+          <span class="stage-badge px-2.5 py-1 rounded bg-[#f2c94c] text-[#080b18] font-pixel-header text-[10px]">STAGE 4 OF 4</span>
+          <h2 class="font-pixel-header text-xs sm:text-base text-white">CHARACTER & RUN SHEET</h2>
+        </div>
+        <span id="charSavedBadge" class="font-pixel-sub text-xs text-[#55efc4]">PLAYTHROUGH READY ✓</span>
+      </div>
+
+      <!-- Main Split Layout: Live Pixel Sprite Preview (Left) + Full Attribute & Loadout List (Right) -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-stretch">
+
+        <!-- Left Column: Live Terraria Character Sprite Preview & Randomize Controls -->
+        <div class="md:col-span-4 terraria-box-gold p-3.5 flex flex-col items-center justify-between text-center">
+          <div class="w-full">
+            <span class="stage-badge inline-block px-2 py-0.5 rounded bg-[#f2c94c] text-[#120d05] font-pixel-header text-[9px] mb-1.5">
+              TERRARIAN PREVIEW
+            </span>
+            <h3 id="charDisplayName" class="font-pixel-sub text-base sm:text-lg font-bold text-[#ffe680] truncate">
+              Terrarian
+            </h3>
+            <p id="charSubSummary" class="font-pixel-body text-base text-[#d6ccb8]">
+              Female • Style 6
+            </p>
+          </div>
+
+          <!-- Pixel Character Canvas -->
+          <div class="my-2 w-32 h-36 sm:w-36 sm:h-40 rounded-xl bg-[#101633] border-2 border-[#f2c94c] shadow-[inset_0_0_16px_rgba(0,0,0,0.85)] flex items-center justify-center relative overflow-hidden">
+            <canvas id="charPreviewCanvas" width="144" height="160" class="w-full h-full block"></canvas>
+          </div>
+
+          <!-- Lock Pins & Re-roll Character Controls -->
+          <div class="w-full space-y-2">
+            <div class="flex items-center justify-center gap-1.5">
+              <button type="button" id="lockNameBtn" class="lock-pin-btn" title="Lock Name & Gender">
+                <span>🔓 NAME</span>
+              </button>
+              <button type="button" id="lockLookBtn" class="lock-pin-btn" title="Lock Hair, Style & Colors">
+                <span>🔓 LOOK</span>
+              </button>
+            </div>
+            <button id="rerollCharBtn" class="terraria-btn terraria-btn-gold w-full py-2 px-3 text-[10px] sm:text-xs">
+              <span>🎲 RANDOMIZE ALL</span>
+            </button>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="rerollNameBtn" class="terraria-btn py-1.5 px-2 text-[9px]" title="Re-roll Name & Gender">
+                <span>🏷️ NAME</span>
+              </button>
+              <button id="rerollLookBtn" class="terraria-btn py-1.5 px-2 text-[9px]" title="Re-roll Hair, Clothing & Colors">
+                <span>🎨 LOOK</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Complete Loadout & Appearance List -->
+        <div class="md:col-span-8 bg-[#0e142e]/90 border-2 border-[#2d3b75] rounded-lg p-3 sm:p-3.5 flex flex-col justify-between">
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-1 border-b border-[#2d3b75] pb-1.5 mb-2">
+              <span class="font-pixel-header text-[10px] sm:text-xs text-[#ffe680]">COMPLETE PLAYTHROUGH LOADOUT</span>
+              <span id="copyFeedbackMsg" class="font-pixel-sub text-[11px] text-[#55efc4] transition-opacity">Click any color to copy #HEX</span>
+            </div>
+
+            <!-- Structured 2-Column Attribute Grid -->
+            <ul id="runSummaryList" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs font-pixel-sub max-h-[310px] overflow-y-auto pr-1">
+              <!-- Populated dynamically via JS -->
+            </ul>
+          </div>
+
+          <!-- Bottom Action Bar -->
+          <div class="mt-3 pt-2.5 border-t border-[#2d3b75] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="copyRunBtn" class="terraria-btn py-2 px-2.5 text-[10px]">
+                <span>📋 COPY LIST</span>
+              </button>
+              <button id="downloadCardBtn" class="terraria-btn terraria-btn-emerald py-2 px-2.5 text-[10px]" title="Download PNG Run Card for Stream/Discord">
+                <span>🖼️ RUN CARD (.PNG)</span>
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="saveAndFinishBtn" class="terraria-btn py-2 px-2.5 text-[10px]" title="Record this run into the Adventure Log">
+                <span>📜 LOG RUN</span>
+              </button>
+              <button id="newRunFromCharBtn" class="terraria-btn terraria-btn-gold py-2 px-3 text-[10px]">
+                <span>⚔️ NEW RUN</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <!-- =========================================================================
+       ADVENTURE LOG MODAL (Accessible from Title Screen & Top Bar)
+       ========================================================================= -->
+  <div id="historyModal" class="screen-hidden terraria-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="terraria-box w-full max-w-xl p-5 sm:p-6 animate-pop">
+      <div class="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b-2 border-[#2d3b75]">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📜</span>
+          <h3 id="historyModalTitle" class="font-pixel-header text-xs sm:text-sm text-[#ffe680]">ADVENTURE LOG</h3>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="clearHistoryBtn" class="font-pixel-sub text-xs text-[#9fb1eb] hover:text-[#ffe680] underline cursor-pointer">
+            Clear
+          </button>
+          <button id="closeHistoryBtn" class="terraria-btn py-1.5 px-2.5 text-[10px]" aria-label="Close Adventure Log">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div id="historyList" class="max-h-72 overflow-y-auto space-y-2 pr-1">
+        <p id="emptyHistoryMsg" class="font-pixel-body text-xl text-[#8fa2de] italic text-center py-6">
+          No destinies rolled yet. Start a run and spin the wheels to record your playthrough combos!
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       JAVASCRIPT: AUDIO ENGINE, BACKDROP ANIMATION, WHEEL PHYSICS & NAVIGATION
+       ========================================================================= -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. RETRO CHIPTUNE AUDIO ENGINE (WEB AUDIO API)
+     * =========================================================================
+     */
+    class RetroAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      ensureCtx() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+      }
+
+      playTone(freq, duration = 0.08, type = 'square', gainVal = 0.08, delay = 0) {
+        if (this.muted) return;
+        this.ensureCtx();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(gainVal, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.01);
+      }
+
+      playClick() {
+        this.playTone(520, 0.05, 'square', 0.07, 0);
+        this.playTone(780, 0.06, 'square', 0.06, 0.04);
+      }
+
+      playTick(pitchBoost = 0) {
+        this.playTone(340 + pitchBoost * 180, 0.03, 'triangle', 0.09, 0);
+      }
+
+      playWinFanfare(grand = false) {
+        const notes = grand
+          ? [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5]
+          : [440, 554.37, 659.25, 880];
+        notes.forEach((n, idx) => {
+          this.playTone(n, idx === notes.length - 1 ? 0.28 : 0.1, 'square', 0.08, idx * 0.09);
+        });
+      }
+    }
+
+    const sfx = new RetroAudioEngine();
+
+    /**
+     * =========================================================================
+     * 2. TERRARIA CONTENT MODS & CLASS ROSTER DATA
+     * =========================================================================
+     */
+    const MOD_DATA = {
+      vanilla: {
+        id: 'vanilla',
+        name: 'Vanilla',
+        shortName: 'Vanilla',
+        color: '#2e7d32',
+        sliceAlt: '#1b5e20',
+        borderColor: '#81c784',
+        icon: 'vanilla',
+        rosterNote: 'Classic Vanilla Terraria features the 4 foundational classes up to the Moon Lord!',
+        classes: [
+          { name: 'Melee', color: '#c0392b', accent: '#ff7675', icon: 'melee', tip: 'Forge the Zenith and clash head-on with swords, yo-yos, and spears!' },
+          { name: 'Ranged', color: '#27ae60', accent: '#55efc4', icon: 'ranged', tip: 'Keep your distance with bows, repeaters, guns, and rocket launchers!' },
+          { name: 'Mage', color: '#2980b9', accent: '#74b9ff', icon: 'mage', tip: 'Wield spell tomes, magic guns, and celestial staves powered by Mana!' },
+          { name: 'Summoner', color: '#8e44ad', accent: '#d6a2e8', icon: 'summoner', tip: 'Tag enemies with whips while your loyal minions and sentries swarm them!' }
+        ]
+      },
+      calamity: {
+        id: 'calamity',
+        name: 'Calamity',
+        shortName: 'Calamity',
+        color: '#b8252a',
+        sliceAlt: '#8f1b20',
+        borderColor: '#f2c94c',
+        icon: 'calamity',
+        rosterNote: 'Calamity Mod adds the Stealth-based Rogue class alongside the 4 vanilla classes!',
+        classes: [
+          { name: 'Melee', color: '#c0392b', accent: '#ff7675', icon: 'melee', tip: 'Master True Melee strikes and devastating cosmic greatswords across Draedon & Calamitas!' },
+          { name: 'Ranged', color: '#27ae60', accent: '#55efc4', icon: 'ranged', tip: 'Unleash elemental arrows, high-caliber bullets, and flamethrowers from afar!' },
+          { name: 'Mage', color: '#2980b9', accent: '#74b9ff', icon: 'mage', tip: 'Channel astral tomes and arcane staves—keep plenty of Mana potions ready!' },
+          { name: 'Summoner', color: '#8e44ad', accent: '#d6a2e8', icon: 'summoner', tip: 'Command a relentless legion of Calamity minions and whips to shred bosses!' },
+          { name: 'Rogue', color: '#d35400', accent: '#fab1a0', icon: 'rogue', tip: 'Build up Stealth meters by pacing attacks to unleash devastating Rogue Stealth Strikes!' }
+        ]
+      },
+      thorium: {
+        id: 'thorium',
+        name: 'Thorium',
+        shortName: 'Thorium',
+        color: '#00897b',
+        sliceAlt: '#00695c',
+        borderColor: '#80cbc4',
+        icon: 'thorium',
+        rosterNote: 'Thorium introduces Thrower progression plus two full custom classes: Bard & Healer!',
+        classes: [
+          { name: 'Melee', color: '#c0392b', accent: '#ff7675', icon: 'melee', tip: 'Crush the Primordials with Thorium flails, spears, and enchanted blades!' },
+          { name: 'Ranged', color: '#27ae60', accent: '#55efc4', icon: 'ranged', tip: 'Rain down high-velocity bolts and bows from the Aquatic Depths to Ragnarok!' },
+          { name: 'Mage', color: '#2980b9', accent: '#74b9ff', icon: 'mage', tip: 'Weave Thorium’s elemental spells and arcane artifacts to overwhelm foes!' },
+          { name: 'Summoner', color: '#8e44ad', accent: '#d6a2e8', icon: 'summoner', tip: 'Rally subterranean and celestial familiars to fight by your side!' },
+          { name: 'Thrower', color: '#e67e22', accent: '#ffeaa7', icon: 'thrower', tip: 'Exploit Exhaustion-free Thorium techniques, javelins, and ninja star barrages!' },
+          { name: 'Bard', color: '#e84393', accent: '#fd79a8', icon: 'bard', tip: 'Play brass, wind, and string instruments to stack Empowerment buffs and Inspiration!' },
+          { name: 'Healer', color: '#f1c40f', accent: '#ffe680', icon: 'healer', tip: 'Wield Radiant scythes and life-saving staves to smite darkness and sustain allies!' }
+        ]
+      },
+      fargo: {
+        id: 'fargo',
+        name: "Fargo's Souls",
+        shortName: "Fargo's",
+        color: '#d97706',
+        sliceAlt: '#b45309',
+        borderColor: '#fde047',
+        icon: 'fargo',
+        rosterNote: "Fargo's Souls focuses on the 4 core classes supercharged with Enchantments & Souls!",
+        classes: [
+          { name: 'Melee', color: '#c0392b', accent: '#ff7675', icon: 'melee', tip: 'Stack melee Enchantments and tank bullet-hell patterns in Eternity Mode!' },
+          { name: 'Ranged', color: '#27ae60', accent: '#55efc4', icon: 'ranged', tip: 'Stay agile and keep continuous DPS on hyper-aggressive Eternity bosses!' },
+          { name: 'Mage', color: '#2980b9', accent: '#74b9ff', icon: 'mage', tip: 'Combine Force accessories with explosive spellcraft to melt Champion phases!' },
+          { name: 'Summoner', color: '#8e44ad', accent: '#d6a2e8', icon: 'summoner', tip: 'Focus purely on dodging Eternity patterns while your Soul-boosted minions attack!' }
+        ]
+      }
+    };
+
+    const MOD_LIST = [MOD_DATA.vanilla, MOD_DATA.calamity, MOD_DATA.thorium, MOD_DATA.fargo];
+
+    /**
+     * =========================================================================
+     * 2B. WORLD GENERATOR, SECRET SEEDS & STREAM CHALLENGE POOLS
+     * =========================================================================
+     */
+    const WORLD_SIZES = ['Small', 'Medium', 'Large'];
+    const WORLD_EVILS = ['Corruption', 'Crimson', 'Random'];
+    const BASE_DIFFICULTIES = ['Classic', 'Expert', 'Master'];
+
+    const MOD_DIFFICULTY_OPTIONS = {
+      calamity: {
+        label: 'Calamity Mode:',
+        options: ['None (Base Difficulty)', 'Revengeance Mode', 'Death Mode']
+      },
+      fargo: {
+        label: "Fargo's Souls Mode:",
+        options: ['None (Base Difficulty)', 'Eternity Mode', 'Masochist Mode']
+      }
+    };
+
+    const SECRET_SEEDS = [
+      { id: 'standard', name: 'Standard Seed', seed: 'Random Standard Seed', isSecret: false },
+      { id: 'ftw', name: 'For the Worthy', seed: 'for the worthy', isSecret: true },
+      { id: 'getfixedboi', name: 'Getfixedboi (Zenith)', seed: 'getfixedboi', isSecret: true },
+      { id: 'drunk', name: 'Drunk World', seed: '05162020', isSecret: true },
+      { id: 'celebration', name: 'Celebrationmk10', seed: 'celebrationmk10', isSecret: true },
+      { id: 'constant', name: 'The Constant', seed: 'constant', isSecret: true },
+      { id: 'bees', name: 'Not the Bees', seed: 'not the bees', isSecret: true },
+      { id: 'notraps', name: 'No Traps', seed: 'no traps', isSecret: true },
+      { id: 'dontdigup', name: "Don't Dig Up", seed: 'dont dig up', isSecret: true }
+    ];
+
+    const STREAM_CHALLENGES = [
+      { id: 'none', name: 'Standard Rules', desc: 'Standard playthrough rules—no extra restrictions.' },
+      { id: 'mediumcore', name: 'Mediumcore Character', desc: 'Drop your items on death! Keep backup gear safe.' },
+      { id: 'hardcore', name: 'Hardcore (1 Life)', desc: 'Permadeath! One death ends the run.' },
+      { id: 'nonurse', name: 'No Nurse Healing', desc: 'The Nurse is banned from healing during or outside boss fights.' },
+      { id: 'nowings', name: 'No Wing Slot / Boots Only', desc: 'Ground mounts, hooks, and boots only—no wings allowed!' },
+      { id: 'purist', name: 'Strict Class Purist', desc: 'Zero off-class damage allowed—not even summons or tools!' },
+      { id: 'nopotions', name: 'No Buff Potions', desc: 'Healing/Mana potions only—no stat-boosting buff potions!' },
+      { id: 'ironman', name: '1 Death = Trash Best Item', desc: 'Every boss death requires trashing your highest-tier weapon.' }
+    ];
+
+    function getClassSvgIcon(iconType) {
+      const icons = {
+        melee: `<svg viewBox="0 0 24 24" class="w-10 h-10" fill="none" stroke="#ff7675" stroke-width="2.2"><path d="M19 5L5 19M15 4h5v5M4 15l5 5M3 21l3-3"/></svg>`,
+        ranged: `<svg viewBox="0 0 24 24" class="w-10 h-10" fill="none" stroke="#55efc4" stroke-width="2.2"><path d="M5 4c9 0 15 6 15 15M5 4l15 15M14 4h6v6"/></svg>`,
+        mage: `<svg viewBox="0 0 24 24" class="w-10 h-10" fill="none" stroke="#74b9ff" stroke-width="2.2"><path d="M12 2l2.4 5.2L20 9.5l-4.2 3.8L17 19l-5-2.8L7 19l1.2-5.7L4 9.5l5.6-2.3L12 2z"/></svg>`,
+        summoner: `<svg viewBox="0 0 24 24" class="w-10 h-10" fill="none" stroke="#d6a2e8" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M6 20c0-3.5 2.7-6 6-6s6 2.5 6 6M19 4v4M17 6h4"/></svg>`,
+        rogue: `<svg viewBox="0 0 24 24" class="w-10 h-10" fill="none" stroke="#fab1a0" stroke-width="2.2"><path d="M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7z"/></svg>`,
+        thrower: `<svg viewBox="0 0 24 24" class="w-10 h-10" fill="none" stroke="#ffeaa7" stroke-width="2.2"><path d="M4 20L20 4M14 4h6v6M8 12l4 4"/></svg>`,
+        bard: `<svg viewBox="0 0 24 24" class="w-10 h-10" fill="none" stroke="#fd79a8" stroke-width="2.2"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>`,
+        healer: `<svg viewBox="0 0 24 24" class="w-10 h-10" fill="none" stroke="#ffe680" stroke-width="2.2"><path d="M12 4v16M4 12h16"/><circle cx="12" cy="12" r="8"/></svg>`
+      };
+      return icons[iconType] || icons.melee;
+    }
+
+    /**
+     * =========================================================================
+     * 3. INTERACTIVE TERRARIA CANVAS WHEEL COMPONENT
+     * =========================================================================
+     */
+    class TerrariaWheel {
+      constructor(canvasId, options = {}) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.segments = options.segments || [];
+        this.onClickSpin = options.onClickSpin || (() => {});
+        this.onComplete = options.onComplete || (() => {});
+        this.angle = 0;
+        this.isSpinning = false;
+        this.lastTickSlice = -1;
+
+        this.canvas.addEventListener('click', () => {
+          if (!this.isSpinning) {
+            this.onClickSpin();
+          }
+        });
+
+        window.addEventListener('resize', () => this.resize());
+        this.resize();
+      }
+
+      setSegments(segments) {
+        this.segments = segments;
+        this.angle = 0;
+        this.draw();
+      }
+
+      resize() {
+        const rect = this.canvas.getBoundingClientRect();
+        const size = Math.max(240, Math.floor(rect.width || 320));
+        const dpr = window.devicePixelRatio || 1;
+        this.canvas.width = size * dpr;
+        this.canvas.height = size * dpr;
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.size = size;
+        this.draw();
+      }
+
+      spin() {
+        if (this.isSpinning || this.segments.length === 0) return Promise.resolve(null);
+        this.isSpinning = true;
+        sfx.playClick();
+
+        return new Promise((resolve) => {
+          const startAngle = this.angle;
+          const extraSpins = (5 + Math.floor(Math.random() * 4)) * Math.PI * 2;
+          const randomOffset = Math.random() * Math.PI * 2;
+          const totalDelta = extraSpins + randomOffset;
+          const duration = 2600 + Math.random() * 600;
+          const startTime = performance.now();
+          const sliceArc = (Math.PI * 2) / this.segments.length;
+
+          const animate = (now) => {
+            const elapsed = now - startTime;
+            const t = Math.min(1, elapsed / duration);
+            // Quintic ease-out for crisp Terraria wheel deceleration
+            const ease = 1 - Math.pow(1 - t, 4.2);
+            this.angle = startAngle + totalDelta * ease;
+
+            const normalized = (((-Math.PI / 2 - this.angle) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+            const currentSlice = Math.floor(normalized / sliceArc) % this.segments.length;
+            if (currentSlice !== this.lastTickSlice) {
+              this.lastTickSlice = currentSlice;
+              sfx.playTick(1 - t * 0.5);
+            }
+
+            this.draw();
+
+            if (t < 1) {
+              requestAnimationFrame(animate);
+            } else {
+              this.isSpinning = false;
+              const winner = this.segments[currentSlice];
+              this.onComplete(winner);
+              resolve(winner);
+            }
+          };
+
+          requestAnimationFrame(animate);
+        });
+      }
+
+      draw() {
+        if (!this.ctx || !this.size) return;
+        const ctx = this.ctx;
+        const size = this.size;
+        const cx = size / 2;
+        const cy = size / 2;
+        const outerR = size / 2 - 14;
+        const hubR = Math.max(20, size * 0.085);
+
+        ctx.clearRect(0, 0, size, size);
+
+        const count = this.segments.length;
+        if (count === 0) return;
+        const sliceArc = (Math.PI * 2) / count;
+
+        // Draw Slices
+        for (let i = 0; i < count; i++) {
+          const seg = this.segments[i];
+          const startA = this.angle + i * sliceArc;
+          const endA = startA + sliceArc;
+
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, outerR, startA, endA);
+          ctx.closePath();
+
+          ctx.fillStyle = seg.color || (i % 2 === 0 ? '#2b3a75' : '#1f2b59');
+          ctx.fill();
+
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#080b18';
+          ctx.stroke();
+
+          // Draw Segment Label (auto-scaled so long names never clip)
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(startA + sliceArc / 2);
+
+          const maxTextWidth = outerR - hubR - 22;
+          let fontSize = count >= 6 ? 11 : 13;
+          ctx.font = `bold ${fontSize}px "Silkscreen", monospace`;
+          while (ctx.measureText(seg.name).width > maxTextWidth && fontSize > 8) {
+            fontSize -= 0.5;
+            ctx.font = `bold ${fontSize}px "Silkscreen", monospace`;
+          }
+
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#080b18';
+          ctx.fillText(seg.name, outerR - 13, 1.5);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(seg.name, outerR - 14, 0);
+          ctx.restore();
+        }
+
+        // Gold Terraria Outer Rim
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+        ctx.lineWidth = 6;
+        ctx.strokeStyle = '#080b18';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, outerR - 2, 0, Math.PI * 2);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#f2c94c';
+        ctx.stroke();
+
+        // Rim Rivets
+        for (let i = 0; i < count; i++) {
+          const a = this.angle + i * sliceArc;
+          const rx = cx + Math.cos(a) * (outerR - 2);
+          const ry = cy + Math.sin(a) * (outerR - 2);
+          ctx.beginPath();
+          ctx.arc(rx, ry, 3, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffe680';
+          ctx.fill();
+        }
+
+        // Center Hubcap
+        ctx.beginPath();
+        ctx.arc(cx, cy, hubR, 0, Math.PI * 2);
+        ctx.fillStyle = '#182044';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#f2c94c';
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, hubR * 0.42, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffe680';
+        ctx.fill();
+
+        // Top Pointer Arrow (12 o'clock)
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(cx, 18);
+        ctx.lineTo(cx - 12, 2);
+        ctx.lineTo(cx + 12, 2);
+        ctx.closePath();
+        ctx.fillStyle = '#ffe680';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#080b18';
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 4. TERRARIA RANDOM CHARACTER GENERATOR & PIXEL SPRITE RENDERER
+     * =========================================================================
+     */
+    const TERRARIA_NAMES = {
+      Female: ['Aria', 'Lyra', 'Seraphina', 'Freya', 'Celeste', 'Astrid', 'Nyx', 'Elara', 'Valerie', 'Zoe', 'Selene', 'Iris'],
+      Male: ['Caelum', 'Orion', 'Gideon', 'Rowan', 'Thorne', 'Kael', 'Alden', 'Darius', 'Ronan', 'Atlas', 'Zephyr', 'Lucian']
+    };
+
+    const MALE_CLOTHING_STYLES = [
+      { id: 1, name: 'Style 1 (Classic Tunic)', coat: false, dress: false },
+      { id: 2, name: 'Style 2 (Long Coat)', coat: true, dress: false },
+      { id: 3, name: 'Style 3 (Trench Vest)', coat: true, dress: false },
+      { id: 4, name: 'Style 4 (Adventurer)', coat: false, dress: false },
+      { id: 5, name: 'Style 5 (Heroic Tunic)', coat: false, dress: false }
+    ];
+
+    const FEMALE_CLOTHING_STYLES = [
+      { id: 6, name: 'Style 6 (Tunic & Sash)', coat: false, dress: false },
+      { id: 7, name: 'Style 7 (Wanderer Coat)', coat: true, dress: false },
+      { id: 8, name: 'Style 8 (Cloak)', coat: true, dress: false },
+      { id: 9, name: 'Style 9 (Noble Gown)', coat: false, dress: true },
+      { id: 10, name: 'Style 10 (Royal Robe)', coat: false, dress: true }
+    ];
+
+    const COLOR_PALETTES = {
+      hair: [
+        { name: 'Chestnut Brown', hex: '#6e3b23' },
+        { name: 'Sunlit Blonde', hex: '#e6c245' },
+        { name: 'Crimson Flame', hex: '#b8292f' },
+        { name: 'Obsidian Black', hex: '#1e2029' },
+        { name: 'Astral Silver', hex: '#cfd8dc' },
+        { name: 'Emerald Leaf', hex: '#27ae60' },
+        { name: 'Cobalt Wave', hex: '#2980b9' },
+        { name: 'Amethyst Glow', hex: '#8e44ad' },
+        { name: 'Rose Petal', hex: '#e84393' },
+        { name: 'Copper Ember', hex: '#d35400' }
+      ],
+      eyes: [
+        { name: 'Sky Blue', hex: '#3498db' },
+        { name: 'Forest Green', hex: '#2ecc71' },
+        { name: 'Amber Gold', hex: '#f1c40f' },
+        { name: 'Ruby Red', hex: '#e74c3c' },
+        { name: 'Violet Mist', hex: '#9b59b6' },
+        { name: 'Espresso', hex: '#4e342e' },
+        { name: 'Ice Cyan', hex: '#00cec9' }
+      ],
+      skin: [
+        { name: 'Porcelain', hex: '#ffdfc4' },
+        { name: 'Warm Ivory', hex: '#f0c097' },
+        { name: 'Golden Tan', hex: '#d99b66' },
+        { name: 'Olive Bronze', hex: '#b57848' },
+        { name: 'Rich Umber', hex: '#7d4b2a' },
+        { name: 'Deep Espresso', hex: '#4f2d18' }
+      ],
+      clothes: [
+        { name: 'Crimson Red', hex: '#c0392b' },
+        { name: 'Royal Blue', hex: '#2980b9' },
+        { name: 'Hunter Green', hex: '#27ae60' },
+        { name: 'Solar Gold', hex: '#f39c12' },
+        { name: 'Shadow Purple', hex: '#8e44ad' },
+        { name: 'Slate Charcoal', hex: '#34495e' },
+        { name: 'Cloud White', hex: '#ecf0f1' },
+        { name: 'Teal Tide', hex: '#16a085' },
+        { name: 'Burnt Sienna', hex: '#a04000' },
+        { name: 'Midnight Navy', hex: '#1a2540' }
+      ]
+    };
+
+    const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    function getClothingPoolForGender(gender) {
+      return gender === 'Female' ? FEMALE_CLOTHING_STYLES : MALE_CLOTHING_STYLES;
+    }
+
+    function generateRandomCharacter(existing = null, mode = 'all') {
+      const char = existing ? { ...existing } : {};
+
+      if (mode === 'all' || mode === 'name' || !char.gender) {
+        char.gender = Math.random() > 0.5 ? 'Female' : 'Male';
+        char.name = pickRandom(TERRARIA_NAMES[char.gender]);
+        // Ensure clothing style always stays within the gender's valid Terraria range (1-5 Male, 6-10 Female)
+        if (char.clothing) {
+          const validPool = getClothingPoolForGender(char.gender);
+          if (!validPool.some((s) => s.id === char.clothing.id)) {
+            char.clothing = pickRandom(validPool);
+          }
+        }
+      }
+
+      if (mode === 'all' || mode === 'look' || !char.clothing) {
+        char.clothing = pickRandom(getClothingPoolForGender(char.gender));
+        char.hairId = 1 + Math.floor(Math.random() * 165);
+        char.hairLabel = `Style #${char.hairId}`;
+        char.hairColor = pickRandom(COLOR_PALETTES.hair);
+        char.eyeColor = pickRandom(COLOR_PALETTES.eyes);
+        char.skinColor = pickRandom(COLOR_PALETTES.skin);
+        char.shirtColor = pickRandom(COLOR_PALETTES.clothes);
+        char.undershirtColor = pickRandom(COLOR_PALETTES.clothes);
+        char.pantsColor = pickRandom(COLOR_PALETTES.clothes);
+        char.shoeColor = pickRandom(COLOR_PALETTES.clothes);
+      }
+
+      return char;
+    }
+
+    function renderTerrariaCharacterCanvas(canvas, char) {
+      if (!canvas || !char) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+      ctx.beginPath();
+      ctx.ellipse(w / 2, h - 18, 30, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const p = 6; // Pixel unit size
+      const ox = Math.floor(w / 2 - 5 * p);
+      const oy = 22;
+
+      const px = (gx, gy, gw, gh, color) => {
+        ctx.fillStyle = color;
+        ctx.fillRect(ox + gx * p, oy + gy * p, gw * p, gh * p);
+      };
+
+      // Back Hair (for longer styles or Female)
+      if (char.gender === 'Female' || char.hairId % 3 === 0) {
+        px(1, 2, 8, 9, char.hairColor.hex);
+      }
+
+      // Head & Skin
+      px(2, 2, 6, 6, char.skinColor.hex);
+
+      // Eyes (facing slightly right like Terraria sprite)
+      px(5, 4, 1, 2, '#ffffff');
+      px(6, 4, 1, 2, char.eyeColor.hex);
+
+      // Top & Front Hair
+      px(2, 1, 6, 2, char.hairColor.hex);
+      px(1, 2, 2, 4, char.hairColor.hex);
+      if (char.hairId % 2 === 0) {
+        px(7, 2, 1, 2, char.hairColor.hex);
+      }
+
+      // Torso (Shirt & Undershirt sleeves)
+      px(2, 8, 6, 6, char.shirtColor.hex);
+      px(4, 8, 2, 5, char.undershirtColor.hex); // Undershirt trim
+
+      // Arms & Hands
+      px(1, 8, 1, 4, char.undershirtColor.hex);
+      px(1, 12, 1, 2, char.skinColor.hex);
+      px(8, 8, 1, 4, char.undershirtColor.hex);
+      px(8, 12, 1, 2, char.skinColor.hex);
+
+      // Legs / Pants / Dress
+      if (char.clothing.dress) {
+        px(2, 14, 6, 4, char.pantsColor.hex);
+      } else {
+        px(2, 14, 2, 4, char.pantsColor.hex);
+        px(6, 14, 2, 4, char.pantsColor.hex);
+        if (char.clothing.coat) {
+          px(2, 14, 6, 2, char.shirtColor.hex);
+        }
+      }
+
+      // Shoes
+      px(2, 18, 3, 2, char.shoeColor.hex);
+      px(6, 18, 3, 2, char.shoeColor.hex);
+    }
+
+    /**
+     * =========================================================================
+     * 5. INTERACTIVE TERRARIA DAY/NIGHT SKY (DRAGGABLE SUN & MOON)
+     * =========================================================================
+     */
+    function initTerrariaBackdrop() {
+      const canvas = document.getElementById('bgCanvas');
+      const ctx = canvas.getContext('2d');
+      let w, h;
+
+      // Time-of-day cycle: 0.0 -> 0.5 = Day (Sun crosses sky), 0.5 -> 1.0 = Night (Moon crosses sky)
+      let skyCycle = 0.22; // Starts in bright Terraria morning/daylight
+      let isDraggingCelestial = false;
+      let celestialPos = { x: 0, y: 0, r: 28, isDay: true };
+
+      // Twinkling stars & shooting star state
+      const stars = Array.from({ length: 115 }, () => ({
+        x: Math.random(),
+        y: Math.random() * 0.62,
+        size: Math.random() > 0.8 ? 3 : 2,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.015 + Math.random() * 0.03,
+        tint: Math.random() > 0.75 ? '#ffe680' : (Math.random() > 0.5 ? '#bae6fd' : '#ffffff')
+      }));
+
+      let shootingStar = null;
+
+      // Terraria Pixel Clouds
+      const clouds = Array.from({ length: 6 }, (_, i) => ({
+        x: (i * 0.20) + Math.random() * 0.08,
+        y: 0.09 + (i % 3) * 0.075,
+        scale: 0.85 + (i % 2) * 0.35,
+        speed: 0.00012 + (i % 3) * 0.00004
+      }));
+
+      // Glowing Fireflies (Night) & Golden Butterflies/Dandelions (Day)
+      const fireflies = Array.from({ length: 26 }, () => ({
+        x: Math.random(),
+        y: 0.58 + Math.random() * 0.36,
+        vx: (Math.random() - 0.5) * 0.00045,
+        vy: (Math.random() - 0.5) * 0.0003,
+        phase: Math.random() * Math.PI * 2,
+        isMana: Math.random() > 0.65
+      }));
+
+      const resizeBg = () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      };
+      resizeBg();
+      window.addEventListener('resize', resizeBg);
+
+      // Color interpolation helpers for smooth Terraria Day <-> Sunset <-> Night transitions
+      const hexToRgb = (hex) => {
+        const n = parseInt(hex.slice(1), 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      };
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const lerpColor = (c1, c2, t) => {
+        const [r1, g1, b1] = hexToRgb(c1);
+        const [r2, g2, b2] = hexToRgb(c2);
+        return `rgb(${Math.round(lerp(r1, r2, t))}, ${Math.round(lerp(g1, g2, t))}, ${Math.round(lerp(b1, b2, t))})`;
+      };
+
+      // Update skyCycle from pointer X position when dragging Sun/Moon across the Terraria sky arc
+      const updateCycleFromPointer = (clientX) => {
+        const minX = w * 0.06;
+        const maxX = w * 0.94;
+        const progress = Math.max(0, Math.min(1, (clientX - minX) / (maxX - minX)));
+        if (celestialPos.isDay) {
+          skyCycle = progress * 0.499;
+        } else {
+          skyCycle = 0.5 + progress * 0.499;
+        }
+      };
+
+      const isPointerOnCelestial = (clientX, clientY) => {
+        const dx = clientX - celestialPos.x;
+        const dy = clientY - celestialPos.y;
+        return dx * dx + dy * dy <= (celestialPos.r + 18) * (celestialPos.r + 18);
+      };
+
+      canvas.addEventListener('mousedown', (e) => {
+        if (isPointerOnCelestial(e.clientX, e.clientY)) {
+          isDraggingCelestial = true;
+          canvas.style.cursor = 'grabbing';
+          sfx.playClick();
+          updateCycleFromPointer(e.clientX);
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (isDraggingCelestial) {
+          updateCycleFromPointer(e.clientX);
+        } else {
+          canvas.style.cursor = isPointerOnCelestial(e.clientX, e.clientY) ? 'grab' : 'default';
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (isDraggingCelestial) {
+          isDraggingCelestial = false;
+          canvas.style.cursor = 'default';
+        }
+      });
+
+      // Touch support for dragging the Sun & Moon on mobile/tablets
+      canvas.addEventListener('touchstart', (e) => {
+        const t = e.touches[0];
+        if (t && isPointerOnCelestial(t.clientX, t.clientY)) {
+          isDraggingCelestial = true;
+          sfx.playClick();
+          updateCycleFromPointer(t.clientX);
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (isDraggingCelestial && e.touches[0]) {
+          updateCycleFromPointer(e.touches[0].clientX);
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchend', () => {
+        isDraggingCelestial = false;
+      });
+
+      // Helper to draw a stylized Terraria pixel tree
+      const drawTerrariaTree = (tx, baseY, trunkH, canopyR, trunkColor, leafDark, leafLight) => {
+        ctx.fillStyle = trunkColor;
+        ctx.fillRect(tx - 5, baseY - trunkH, 10, trunkH);
+        ctx.fillRect(tx - 9, baseY - 4, 18, 4);
+
+        ctx.fillStyle = leafDark;
+        ctx.beginPath();
+        ctx.arc(tx, baseY - trunkH, canopyR, 0, Math.PI * 2);
+        ctx.arc(tx - canopyR * 0.65, baseY - trunkH + 6, canopyR * 0.72, 0, Math.PI * 2);
+        ctx.arc(tx + canopyR * 0.65, baseY - trunkH + 6, canopyR * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = leafLight;
+        ctx.beginPath();
+        ctx.arc(tx - 3, baseY - trunkH - 4, canopyR * 0.68, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      let frame = 0;
+      const renderBg = () => {
+        frame++;
+        if (!isDraggingCelestial) {
+          // Gentle continuous Terraria title-screen Sun/Moon movement
+          skyCycle = (skyCycle + 0.00022) % 1;
+        }
+
+        const isDay = skyCycle < 0.5;
+        const phaseProgress = isDay ? (skyCycle / 0.5) : ((skyCycle - 0.5) / 0.5);
+        // Elevation peaks at 1.0 at noon/midnight and 0.0 at horizon
+        const elevation = Math.sin(phaseProgress * Math.PI);
+
+        // Compute Daylight factor (1.0 = full noon, 0.0 = midnight) & Sunset/Dawn warmth
+        const daylight = isDay ? Math.pow(elevation, 0.55) : 0;
+        const twilightFactor = Math.pow(1 - elevation, 2.2);
+
+        // 1. Dynamic Terraria Sky Gradient (Day Blue -> Golden Sunset -> Starry Night)
+        let skyTop = lerpColor('#060919', '#2b6cb0', daylight);
+        let skyMid = lerpColor('#121e4a', '#63b3ed', daylight);
+        let skyHorizon = lerpColor('#163847', '#bee3f8', daylight);
+
+        if (twilightFactor > 0.15) {
+          const sunsetBlend = Math.min(0.85, (twilightFactor - 0.15) * 1.05);
+          skyMid = lerpColor(skyMid, '#c05621', sunsetBlend * 0.75);
+          skyHorizon = lerpColor(skyHorizon, '#f6ad55', sunsetBlend);
+        }
+
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+        skyGrad.addColorStop(0, skyTop);
+        skyGrad.addColorStop(0.52, skyMid);
+        skyGrad.addColorStop(0.86, skyHorizon);
+        skyGrad.addColorStop(1, lerpColor('#0d261d', '#276749', daylight));
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. Twinkling Stars (fade out in bright daylight)
+        const nightAlpha = Math.max(0, 1 - daylight * 1.45);
+        if (nightAlpha > 0.02) {
+          stars.forEach((s) => {
+            s.phase += s.speed;
+            const alpha = nightAlpha * (0.25 + 0.75 * Math.abs(Math.sin(s.phase)));
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = s.tint;
+            ctx.fillRect(Math.floor(s.x * w), Math.floor(s.y * h), s.size, s.size);
+          });
+          ctx.globalAlpha = 1;
+
+          // Occasional Terraria Fallen Star at night
+          if (!shootingStar && Math.random() < 0.004) {
+            shootingStar = {
+              x: Math.random() * w * 0.8 + w * 0.1,
+              y: Math.random() * h * 0.25,
+              vx: (Math.random() > 0.5 ? 1 : -1) * 5.5,
+              vy: 4.5,
+              life: 1
+            };
+          }
+          if (shootingStar) {
+            ctx.save();
+            ctx.strokeStyle = `rgba(255, 230, 128, ${shootingStar.life * nightAlpha})`;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(shootingStar.x, shootingStar.y);
+            ctx.lineTo(shootingStar.x - shootingStar.vx * 5, shootingStar.y - shootingStar.vy * 5);
+            ctx.stroke();
+            ctx.fillStyle = `rgba(255, 255, 255, ${shootingStar.life * nightAlpha})`;
+            ctx.fillRect(shootingStar.x - 2, shootingStar.y - 2, 4, 4);
+            ctx.restore();
+            shootingStar.x += shootingStar.vx;
+            shootingStar.y += shootingStar.vy;
+            shootingStar.life -= 0.03;
+            if (shootingStar.life <= 0) shootingStar = null;
+          }
+        }
+
+        // 3. Draggable Terraria Sun or Moon Arcing Across the Sky
+        const cx = lerp(w * 0.06, w * 0.94, phaseProgress);
+        const cy = lerp(h * 0.56, h * 0.11, elevation);
+        celestialPos = { x: cx, y: cy, r: isDay ? 28 : 24, isDay };
+
+        if (isDay) {
+          // Terraria Golden Sun with Pixel Rays & Warm Aura
+          const sunGlow = ctx.createRadialGradient(cx, cy, 12, cx, cy, 115);
+          sunGlow.addColorStop(0, 'rgba(255, 244, 163, 0.55)');
+          sunGlow.addColorStop(0.5, 'rgba(255, 200, 87, 0.22)');
+          sunGlow.addColorStop(1, 'rgba(255, 200, 87, 0)');
+          ctx.fillStyle = sunGlow;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 115, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Outer Sun Disc
+          ctx.fillStyle = '#f6ad55';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Inner Bright Core
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          // Terraria Full Moon with Lunar Glow & Craters
+          const moonGlow = ctx.createRadialGradient(cx, cy, 10, cx, cy, 95);
+          moonGlow.addColorStop(0, 'rgba(255, 245, 204, 0.32)');
+          moonGlow.addColorStop(1, 'rgba(255, 245, 204, 0)');
+          ctx.fillStyle = moonGlow;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 95, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#fff6d6';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 24, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(212, 196, 148, 0.45)';
+          ctx.beginPath();
+          ctx.arc(cx - 7, cy - 5, 5, 0, Math.PI * 2);
+          ctx.arc(cx + 8, cy + 6, 4, 0, Math.PI * 2);
+          ctx.arc(cx + 4, cy - 9, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 4. Drifting Terraria Pixel Clouds (Bright white by day, twilight blue by night)
+        const cloudBase = lerpColor('#263870', '#ffffff', daylight * 0.92);
+        const cloudHighlight = lerpColor('#455fa8', '#f7fafc', daylight * 0.95);
+        clouds.forEach((c) => {
+          c.x = (c.x + c.speed) % 1.15;
+          const clx = (c.x - 0.08) * w;
+          const cly = c.y * h;
+          const s = c.scale;
+          ctx.globalAlpha = lerp(0.45, 0.88, daylight);
+          ctx.fillStyle = cloudBase;
+          ctx.fillRect(clx, cly, 76 * s, 14 * s);
+          ctx.fillRect(clx + 12 * s, cly - 10 * s, 48 * s, 12 * s);
+          ctx.fillRect(clx + 24 * s, cly - 18 * s, 24 * s, 10 * s);
+          ctx.fillStyle = cloudHighlight;
+          ctx.fillRect(clx + 14 * s, cly - 10 * s, 44 * s, 4 * s);
+        });
+        ctx.globalAlpha = 1;
+
+        // 5. Far Terraria Mountain Range (Snow-capped peaks)
+        ctx.fillStyle = lerpColor('#0f193b', '#4a6fa5', daylight);
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, h * 0.72);
+        ctx.lineTo(w * 0.14, h * 0.55);
+        ctx.lineTo(w * 0.28, h * 0.68);
+        ctx.lineTo(w * 0.46, h * 0.49);
+        ctx.lineTo(w * 0.64, h * 0.66);
+        ctx.lineTo(w * 0.82, h * 0.52);
+        ctx.lineTo(w, h * 0.65);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Snow Caps on Far Peaks
+        ctx.fillStyle = lerpColor('#3b4f7a', '#edf2f7', daylight);
+        ctx.beginPath();
+        ctx.moveTo(w * 0.46, h * 0.49);
+        ctx.lineTo(w * 0.41, h * 0.55);
+        ctx.lineTo(w * 0.45, h * 0.54);
+        ctx.lineTo(w * 0.50, h * 0.56);
+        ctx.closePath();
+        ctx.fill();
+
+        // 6. Midground Rolling Purity Hills
+        ctx.fillStyle = lerpColor('#0c1f29', '#2f855a', daylight);
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, h * 0.78);
+        ctx.quadraticCurveTo(w * 0.22, h * 0.70, w * 0.48, h * 0.79);
+        ctx.quadraticCurveTo(w * 0.74, h * 0.87, w, h * 0.75);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // 7. Foreground Purity Forest Hills & Terraria Trees
+        const hillYLeft = h * 0.84;
+        const hillYRight = h * 0.83;
+        const trunkCol = lerpColor('#1f1614', '#6b4226', daylight);
+        const leafDark = lerpColor('#0d2e22', '#22543d', daylight);
+        const leafLight = lerpColor('#154734', '#38a169', daylight);
+
+        drawTerrariaTree(w * 0.06, hillYLeft + 6, 46, 22, trunkCol, leafDark, leafLight);
+        drawTerrariaTree(w * 0.13, hillYLeft + 10, 34, 17, trunkCol, leafDark, leafLight);
+        drawTerrariaTree(w * 0.88, hillYRight + 8, 42, 20, trunkCol, leafDark, leafLight);
+        drawTerrariaTree(w * 0.94, hillYRight + 4, 52, 24, trunkCol, leafDark, leafLight);
+
+        // Foreground Dirt & Grass Biome Layer
+        ctx.fillStyle = lerpColor('#0a1c16', '#1c4532', daylight);
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, hillYLeft);
+        ctx.quadraticCurveTo(w * 0.28, h * 0.79, w * 0.54, h * 0.86);
+        ctx.quadraticCurveTo(w * 0.78, h * 0.91, w, hillYRight);
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+
+        // Crisp Emerald Grass Top Rim
+        ctx.strokeStyle = lerpColor('#194d38', '#48bb78', daylight);
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, hillYLeft);
+        ctx.quadraticCurveTo(w * 0.28, h * 0.79, w * 0.54, h * 0.86);
+        ctx.quadraticCurveTo(w * 0.78, h * 0.91, w, hillYRight);
+        ctx.stroke();
+
+        // 8. Glowing Fireflies at Night / Floating Dandelion Pollen by Day
+        fireflies.forEach((f) => {
+          f.x = (f.x + f.vx + 1) % 1;
+          f.y += f.vy + Math.sin(frame * 0.03 + f.phase) * 0.0002;
+          f.phase += 0.05;
+          const glow = 0.4 + 0.6 * Math.abs(Math.sin(f.phase));
+          const fx = Math.floor(f.x * w);
+          const fy = Math.floor(f.y * h);
+
+          if (isDay) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${glow * 0.75})`;
+            ctx.fillRect(fx, fy, 2, 2);
+          } else {
+            ctx.fillStyle = f.isMana
+              ? `rgba(96, 165, 250, ${glow})`
+              : `rgba(250, 204, 21, ${glow})`;
+            ctx.fillRect(fx, fy, 3, 3);
+          }
+        });
+
+        requestAnimationFrame(renderBg);
+      };
+
+      renderBg();
+    }
+
+    /**
+     * =========================================================================
+     * 6. APPLICATION STATE & MULTI-SCREEN NAVIGATION CONTROLLER
+     * =========================================================================
+     */
+    const state = {
+      currentScreen: 'title', // 'title' | 'mod' | 'class' | 'world' | 'character'
+      obsMode: false,
+      selectedMod: null,
+      selectedClass: null,
+      world: {
+        size: 'Medium',
+        evil: 'Random',
+        baseDifficulty: 'Expert',
+        modMode: 'None (Base Difficulty)',
+        seedId: 'standard',
+        challengeId: 'none'
+      },
+      locks: {
+        mod: false,
+        cls: false,
+        difficulty: false,
+        size: false,
+        evil: false,
+        seed: false,
+        challenge: false,
+        charName: false,
+        charLook: false
+      },
+      character: null,
+      autoAdvanceTimer: null,
+      history: []
+    };
+
+    // Screen & Navigation DOM References
+    const topNavBar = document.getElementById('topNavBar');
+    const backBtn = document.getElementById('backBtn');
+    const backBtnLabel = document.getElementById('backBtnLabel');
+
+    const screenTitle = document.getElementById('screenTitle');
+    const screenMod = document.getElementById('screenMod');
+    const screenClass = document.getElementById('screenClass');
+    const screenWorld = document.getElementById('screenWorld');
+    const screenCharacter = document.getElementById('screenCharacter');
+
+    const startRunBtn = document.getElementById('startRunBtn');
+    const titleObsBtn = document.getElementById('titleObsBtn');
+    const navObsBtn = document.getElementById('navObsBtn');
+    const titleMuteBtn = document.getElementById('titleMuteBtn');
+    const navMuteBtn = document.getElementById('navMuteBtn');
+    const titleHistoryBtn = document.getElementById('titleHistoryBtn');
+    const navHistoryBtn = document.getElementById('navHistoryBtn');
+    const titleHistoryCount = document.getElementById('titleHistoryCount');
+    const navHistoryCount = document.getElementById('navHistoryCount');
+
+    // Lock Pin Buttons
+    const lockModBtn = document.getElementById('lockModBtn');
+    const lockClassBtn = document.getElementById('lockClassBtn');
+    const lockDifficultyBtn = document.getElementById('lockDifficultyBtn');
+    const lockSizeBtn = document.getElementById('lockSizeBtn');
+    const lockEvilBtn = document.getElementById('lockEvilBtn');
+    const lockSeedBtn = document.getElementById('lockSeedBtn');
+    const lockChallengeBtn = document.getElementById('lockChallengeBtn');
+    const lockNameBtn = document.getElementById('lockNameBtn');
+    const lockLookBtn = document.getElementById('lockLookBtn');
+
+    // Stage 1 DOM References
+    const modSelectDropdown = document.getElementById('modSelectDropdown');
+    const stage1Status = document.getElementById('stage1Status');
+    const selectedModLabel = document.getElementById('selectedModLabel');
+    const spinModBtn = document.getElementById('spinModBtn');
+    const proceedToClassBtn = document.getElementById('proceedToClassBtn');
+
+    // Stage 2 DOM References
+    const activeModBadge = document.getElementById('activeModBadge');
+    const classRosterSubtitle = document.getElementById('classRosterSubtitle');
+    const classSelectDropdown = document.getElementById('classSelectDropdown');
+    const selectedClassLabel = document.getElementById('selectedClassLabel');
+    const stage2SpinFooter = document.getElementById('stage2SpinFooter');
+    const spinClassBtn = document.getElementById('spinClassBtn');
+
+    const resultBanner = document.getElementById('resultBanner');
+    const resultClassIcon = document.getElementById('resultClassIcon');
+    const resultModTag = document.getElementById('resultModTag');
+    const resultHeadline = document.getElementById('resultHeadline');
+    const resultFlavorTip = document.getElementById('resultFlavorTip');
+    const proceedToWorldBtn = document.getElementById('proceedToWorldBtn');
+    const rerollClassBtn = document.getElementById('rerollClassBtn');
+
+    // Stage 3 (World Generator) DOM References
+    const worldModContextBadge = document.getElementById('worldModContextBadge');
+    const baseDifficultySelect = document.getElementById('baseDifficultySelect');
+    const modModeWrapper = document.getElementById('modModeWrapper');
+    const modModeLabel = document.getElementById('modModeLabel');
+    const modDifficultySelect = document.getElementById('modDifficultySelect');
+    const worldSizeSelect = document.getElementById('worldSizeSelect');
+    const worldEvilSelect = document.getElementById('worldEvilSelect');
+    const includeSecretSeedChk = document.getElementById('includeSecretSeedChk');
+    const secretSeedSelect = document.getElementById('secretSeedSelect');
+    const seedStringDisplay = document.getElementById('seedStringDisplay');
+    const copySeedBtn = document.getElementById('copySeedBtn');
+    const includeChallengeChk = document.getElementById('includeChallengeChk');
+    const challengeSelect = document.getElementById('challengeSelect');
+    const challengeDescDisplay = document.getElementById('challengeDescDisplay');
+    const rollChallengeOnlyBtn = document.getElementById('rollChallengeOnlyBtn');
+    const worldSummaryPreview = document.getElementById('worldSummaryPreview');
+    const rollWorldBtn = document.getElementById('rollWorldBtn');
+    const proceedToCharBtn = document.getElementById('proceedToCharBtn');
+
+    // Stage 4 (Character Creator & Run Summary) DOM References
+    const charDisplayName = document.getElementById('charDisplayName');
+    const charSubSummary = document.getElementById('charSubSummary');
+    const charPreviewCanvas = document.getElementById('charPreviewCanvas');
+    const runSummaryList = document.getElementById('runSummaryList');
+    const rerollCharBtn = document.getElementById('rerollCharBtn');
+    const rerollNameBtn = document.getElementById('rerollNameBtn');
+    const rerollLookBtn = document.getElementById('rerollLookBtn');
+    const copyRunBtn = document.getElementById('copyRunBtn');
+    const downloadCardBtn = document.getElementById('downloadCardBtn');
+    const saveAndFinishBtn = document.getElementById('saveAndFinishBtn');
+    const copyFeedbackMsg = document.getElementById('copyFeedbackMsg');
+    const newRunFromCharBtn = document.getElementById('newRunFromCharBtn');
+
+    // History Modal DOM References
+    const historyModal = document.getElementById('historyModal');
+    const closeHistoryBtn = document.getElementById('closeHistoryBtn');
+    const historyList = document.getElementById('historyList');
+    const emptyHistoryMsg = document.getElementById('emptyHistoryMsg');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+    // Initialize Both Wheels
+    const modWheel = new TerrariaWheel('modWheelCanvas', {
+      segments: MOD_LIST,
+      locked: false,
+      onClickSpin: () => triggerModSpin(),
+      onComplete: (mod) => handleModSelected(mod, true)
+    });
+
+    const classWheel = new TerrariaWheel('classWheelCanvas', {
+      segments: MOD_DATA.calamity.classes,
+      locked: false,
+      onClickSpin: () => triggerClassSpin(),
+      onComplete: (cls) => handleClassSelected(cls)
+    });
+
+    /**
+     * Switches cleanly between 'title', 'mod', 'class', 'world', and 'character' single-screen views
+     */
+    function showScreen(screenName) {
+      if (state.autoAdvanceTimer) {
+        clearTimeout(state.autoAdvanceTimer);
+        state.autoAdvanceTimer = null;
+      }
+
+      state.currentScreen = screenName;
+
+      screenTitle.classList.add('screen-hidden');
+      screenMod.classList.add('screen-hidden');
+      screenClass.classList.add('screen-hidden');
+      screenWorld.classList.add('screen-hidden');
+      screenCharacter.classList.add('screen-hidden');
+
+      if (screenName === 'title') {
+        topNavBar.classList.add('screen-hidden');
+        screenTitle.classList.remove('screen-hidden');
+      } else if (screenName === 'mod') {
+        topNavBar.classList.remove('screen-hidden');
+        backBtnLabel.textContent = '← TITLE';
+        screenMod.classList.remove('screen-hidden');
+        requestAnimationFrame(() => modWheel.resize());
+      } else if (screenName === 'class') {
+        topNavBar.classList.remove('screen-hidden');
+        backBtnLabel.textContent = '← MOD WHEEL';
+        screenClass.classList.remove('screen-hidden');
+        requestAnimationFrame(() => classWheel.resize());
+      } else if (screenName === 'world') {
+        topNavBar.classList.remove('screen-hidden');
+        backBtnLabel.textContent = '← CLASS WHEEL';
+        screenWorld.classList.remove('screen-hidden');
+        configureWorldScreenForMod();
+      } else if (screenName === 'character') {
+        topNavBar.classList.remove('screen-hidden');
+        backBtnLabel.textContent = '← WORLD GEN';
+        screenCharacter.classList.remove('screen-hidden');
+        rollAndRenderCharacter('keep', false);
+        requestAnimationFrame(() => {
+          if (state.character) {
+            renderTerrariaCharacterCanvas(charPreviewCanvas, state.character);
+          }
+        });
+      }
+    }
+
+    // Lock Pin Helper
+    function bindLockButton(btn, lockKey, unlockedText, lockedText) {
+      if (!btn) return;
+      const sync = () => {
+        const isLocked = state.locks[lockKey];
+        btn.classList.toggle('locked', isLocked);
+        btn.innerHTML = `<span>${isLocked ? lockedText : unlockedText}</span>`;
+      };
+      btn.addEventListener('click', () => {
+        sfx.playClick();
+        state.locks[lockKey] = !state.locks[lockKey];
+        sync();
+      });
+      sync();
+    }
+
+    function initLockControls() {
+      bindLockButton(lockModBtn, 'mod', '🔓 UNLOCKED', '🔒 LOCKED');
+      bindLockButton(lockClassBtn, 'cls', '🔓 UNLOCKED', '🔒 LOCKED');
+      bindLockButton(lockDifficultyBtn, 'difficulty', '🔓', '🔒');
+      bindLockButton(lockSizeBtn, 'size', '🔓 SIZE', '🔒 SIZE');
+      bindLockButton(lockEvilBtn, 'evil', '🔓 EVIL', '🔒 EVIL');
+      bindLockButton(lockSeedBtn, 'seed', '🔓', '🔒');
+      bindLockButton(lockChallengeBtn, 'challenge', '🔓', '🔒');
+      bindLockButton(lockNameBtn, 'charName', '🔓 NAME', '🔒 NAME');
+      bindLockButton(lockLookBtn, 'charLook', '🔓 LOOK', '🔒 LOOK');
+    }
+
+    // OBS Chroma Key Toggle
+    function toggleObsMode() {
+      sfx.playClick();
+      state.obsMode = !state.obsMode;
+      document.body.classList.toggle('obs-chroma-mode', state.obsMode);
+      document.querySelectorAll('.obs-label').forEach((el) => {
+        if (el.closest('#titleObsBtn')) {
+          el.textContent = state.obsMode ? '🟩 OBS CHROMA: ON' : '🟩 OBS CHROMA: OFF';
+        } else {
+          el.textContent = state.obsMode ? '🟩 ON' : '🟩 OBS';
+        }
+      });
+    }
+
+    // Populate Mod Dropdown Menu
+    function renderModDropdown() {
+      modSelectDropdown.innerHTML = '<option value="">-- Select a Mod --</option>';
+      MOD_LIST.forEach((mod) => {
+        const opt = document.createElement('option');
+        opt.value = mod.id;
+        opt.textContent = mod.name;
+        modSelectDropdown.appendChild(opt);
+      });
+
+      modSelectDropdown.addEventListener('change', (e) => {
+        const chosenId = e.target.value;
+        if (!chosenId || modWheel.isSpinning || classWheel.isSpinning) return;
+        const chosenMod = MOD_DATA[chosenId];
+        if (chosenMod) {
+          sfx.playClick();
+          handleModSelected(chosenMod, false);
+        }
+      });
+    }
+
+    function syncModDropdown(modId) {
+      if (modSelectDropdown) {
+        modSelectDropdown.value = modId || '';
+      }
+    }
+
+    // Populate Class Dropdown Menu based on currently selected Mod
+    function renderClassDropdown(mod) {
+      if (!classSelectDropdown) return;
+      classSelectDropdown.innerHTML = '<option value="">-- Select a Class --</option>';
+      if (!mod || !mod.classes) return;
+
+      mod.classes.forEach((cls) => {
+        const opt = document.createElement('option');
+        opt.value = cls.name;
+        opt.textContent = cls.name;
+        classSelectDropdown.appendChild(opt);
+      });
+    }
+
+    function syncClassDropdown(className) {
+      if (classSelectDropdown) {
+        classSelectDropdown.value = className || '';
+      }
+    }
+
+    // Handle Mod Selection (from Wheel Spin or Dropdown Menu)
+    function handleModSelected(mod, fromSpin = true) {
+      const modChanged = !state.selectedMod || state.selectedMod.id !== mod.id;
+      state.selectedMod = mod;
+      if (modChanged && !state.locks.cls) {
+        state.selectedClass = null;
+      }
+
+      if (fromSpin) {
+        sfx.playWinFanfare(false);
+      }
+
+      // Update Stage 1 UI
+      selectedModLabel.textContent = mod.name;
+      stage1Status.textContent = 'MOD CHOSEN ✓';
+      stage1Status.className = 'font-pixel-sub text-xs text-[#55efc4]';
+      syncModDropdown(mod.id);
+      proceedToClassBtn.classList.remove('hidden');
+
+      // Prepare Stage 2 Class Wheel & Dropdown data
+      activeModBadge.textContent = `Mod: ${mod.name}`;
+      activeModBadge.style.borderColor = mod.borderColor || '#f2c94c';
+      classRosterSubtitle.textContent = mod.rosterNote;
+      renderClassDropdown(mod);
+
+      if (state.locks.cls && state.selectedClass && mod.classes.some((c) => c.name === state.selectedClass.name)) {
+        syncClassDropdown(state.selectedClass.name);
+      } else {
+        state.selectedClass = null;
+        syncClassDropdown('');
+        selectedClassLabel.textContent = '— Ready to Spin —';
+        selectedClassLabel.className = 'font-pixel-sub text-base sm:text-xl font-bold text-[#ffe680]';
+        stage2SpinFooter.classList.remove('hidden');
+        resultBanner.classList.add('hidden');
+      }
+
+      classWheel.setSegments(mod.classes);
+    }
+
+    // Handle Class Selection & Prepare World Generator (waits for user to click Next)
+    function handleClassSelected(cls, fromSpin = true) {
+      state.selectedClass = cls;
+      syncClassDropdown(cls.name);
+
+      if (fromSpin) {
+        sfx.playWinFanfare(true);
+      }
+
+      // Hide spin footer and show Class Chosen banner
+      stage2SpinFooter.classList.add('hidden');
+
+      resultClassIcon.innerHTML = getClassSvgIcon(cls.icon);
+      resultModTag.textContent = state.selectedMod.name;
+      resultHeadline.textContent = `${state.selectedMod.name.toUpperCase()} — ${cls.name.toUpperCase()}`;
+      resultFlavorTip.textContent = cls.tip;
+
+      resultBanner.classList.remove('hidden');
+      resultBanner.classList.remove('animate-pop');
+      void resultBanner.offsetWidth;
+      resultBanner.classList.add('animate-pop');
+
+      // Roll initial world parameters respecting any active locks
+      rollWorldSettings(false);
+    }
+
+    /**
+     * =========================================================================
+     * 6B. WORLD GENERATOR, MOD DIFFICULTY & SECRET SEED LOGIC
+     * =========================================================================
+     */
+    function initWorldControls() {
+      // Populate Secret Seeds dropdown
+      secretSeedSelect.innerHTML = SECRET_SEEDS.map(
+        (s) => `<option value="${s.id}">${s.name}</option>`
+      ).join('');
+
+      // Populate Stream Challenges dropdown
+      challengeSelect.innerHTML = STREAM_CHALLENGES.map(
+        (c) => `<option value="${c.id}">${c.name}</option>`
+      ).join('');
+
+      baseDifficultySelect.addEventListener('change', () => {
+        sfx.playClick();
+        state.world.baseDifficulty = baseDifficultySelect.value;
+        updateWorldDisplay();
+      });
+
+      modDifficultySelect.addEventListener('change', () => {
+        sfx.playClick();
+        state.world.modMode = modDifficultySelect.value;
+        enforceModDifficultyRules();
+        updateWorldDisplay();
+      });
+
+      worldSizeSelect.addEventListener('change', () => {
+        sfx.playClick();
+        state.world.size = worldSizeSelect.value;
+        updateWorldDisplay();
+      });
+
+      worldEvilSelect.addEventListener('change', () => {
+        sfx.playClick();
+        state.world.evil = worldEvilSelect.value;
+        updateWorldDisplay();
+      });
+
+      secretSeedSelect.addEventListener('change', () => {
+        sfx.playClick();
+        state.world.seedId = secretSeedSelect.value;
+        updateWorldDisplay();
+      });
+
+      challengeSelect.addEventListener('change', () => {
+        sfx.playClick();
+        state.world.challengeId = challengeSelect.value;
+        updateWorldDisplay();
+      });
+
+      copySeedBtn.addEventListener('click', () => {
+        const seedObj = SECRET_SEEDS.find((s) => s.id === state.world.seedId) || SECRET_SEEDS[0];
+        copyTextToClipboard(seedObj.seed, `Copied Seed: ${seedObj.seed}`);
+        const orig = copySeedBtn.textContent;
+        copySeedBtn.textContent = '✓ COPIED';
+        setTimeout(() => {
+          copySeedBtn.textContent = orig;
+        }, 1500);
+      });
+
+      rollChallengeOnlyBtn.addEventListener('click', () => {
+        sfx.playClick();
+        const pool = STREAM_CHALLENGES.filter((c) => c.id !== 'none');
+        const picked = pickRandom(pool);
+        state.world.challengeId = picked.id;
+        includeChallengeChk.checked = true;
+        updateWorldDisplay();
+      });
+
+      rollWorldBtn.addEventListener('click', () => {
+        rollWorldSettings(true);
+      });
+    }
+
+    function configureWorldScreenForMod() {
+      const mod = state.selectedMod || MOD_DATA.vanilla;
+      const clsName = state.selectedClass ? state.selectedClass.name : 'Class';
+      worldModContextBadge.textContent = `${mod.name} • ${clsName}`;
+
+      const modDiffCfg = MOD_DIFFICULTY_OPTIONS[mod.id];
+      if (modDiffCfg) {
+        modModeWrapper.classList.remove('hidden');
+        modModeLabel.textContent = modDiffCfg.label;
+        modDifficultySelect.innerHTML = modDiffCfg.options
+          .map((opt) => `<option value="${opt}">${opt}</option>`)
+          .join('');
+
+        if (!modDiffCfg.options.includes(state.world.modMode)) {
+          state.world.modMode = modDiffCfg.options[1]; // Default to Revengeance or Eternity
+          enforceModDifficultyRules();
+        }
+      } else {
+        modModeWrapper.classList.add('hidden');
+        state.world.modMode = 'None (Base Difficulty)';
+      }
+
+      updateWorldDisplay();
+    }
+
+    function enforceModDifficultyRules() {
+      const m = state.world.modMode;
+      // Calamity Revengeance & Death require Expert or Master
+      if (m === 'Revengeance Mode' || m === 'Death Mode') {
+        if (state.world.baseDifficulty === 'Classic') {
+          state.world.baseDifficulty = 'Expert';
+        }
+      }
+      // Fargo's Eternity requires at least Expert; Masochist Mode enforces Master Mode
+      if (m === 'Eternity Mode' && state.world.baseDifficulty === 'Classic') {
+        state.world.baseDifficulty = 'Expert';
+      }
+      if (m === 'Masochist Mode') {
+        state.world.baseDifficulty = 'Master';
+      }
+    }
+
+    function rollWorldSettings(playAudio = true) {
+      if (playAudio) sfx.playWinFanfare(false);
+
+      const mod = state.selectedMod || MOD_DATA.vanilla;
+      const modDiffCfg = MOD_DIFFICULTY_OPTIONS[mod.id];
+
+      if (!state.locks.difficulty) {
+        state.world.baseDifficulty = pickRandom(BASE_DIFFICULTIES);
+        if (modDiffCfg) {
+          state.world.modMode = pickRandom(modDiffCfg.options);
+          enforceModDifficultyRules();
+        } else {
+          state.world.modMode = 'None (Base Difficulty)';
+        }
+      }
+
+      if (!state.locks.size) {
+        state.world.size = pickRandom(WORLD_SIZES);
+      }
+
+      if (!state.locks.evil) {
+        state.world.evil = pickRandom(WORLD_EVILS);
+      }
+
+      if (!state.locks.seed) {
+        if (includeSecretSeedChk && includeSecretSeedChk.checked) {
+          const secretPool = SECRET_SEEDS.filter((s) => s.isSecret);
+          state.world.seedId = pickRandom(secretPool).id;
+        } else {
+          state.world.seedId = 'standard';
+        }
+      }
+
+      if (!state.locks.challenge) {
+        if (includeChallengeChk && includeChallengeChk.checked) {
+          const chalPool = STREAM_CHALLENGES.filter((c) => c.id !== 'none');
+          state.world.challengeId = pickRandom(chalPool).id;
+        } else {
+          state.world.challengeId = 'none';
+        }
+      }
+
+      updateWorldDisplay();
+    }
+
+    function getFormattedDifficultyString() {
+      if (state.world.modMode && state.world.modMode !== 'None (Base Difficulty)') {
+        return `${state.world.baseDifficulty} (${state.world.modMode})`;
+      }
+      return state.world.baseDifficulty;
+    }
+
+    function updateWorldDisplay() {
+      baseDifficultySelect.value = state.world.baseDifficulty;
+      if (modDifficultySelect.options.length > 0) {
+        modDifficultySelect.value = state.world.modMode;
+      }
+      worldSizeSelect.value = state.world.size;
+      worldEvilSelect.value = state.world.evil;
+      secretSeedSelect.value = state.world.seedId;
+      challengeSelect.value = state.world.challengeId;
+
+      const seedObj = SECRET_SEEDS.find((s) => s.id === state.world.seedId) || SECRET_SEEDS[0];
+      seedStringDisplay.textContent = seedObj.isSecret ? `seed: ${seedObj.seed}` : 'Standard Random Seed';
+
+      const chalObj = STREAM_CHALLENGES.find((c) => c.id === state.world.challengeId) || STREAM_CHALLENGES[0];
+      challengeDescDisplay.textContent = chalObj.desc;
+
+      const diffLabel = getFormattedDifficultyString();
+      const seedSuffix = seedObj.isSecret ? ` • 🌱 ${seedObj.name}` : '';
+      worldSummaryPreview.textContent = `${state.world.size} • ${state.world.evil} • ${diffLabel}${seedSuffix}`;
+    }
+
+    // Generates/updates character attributes (respecting locks) and populates the complete Run Summary list
+    function rollAndRenderCharacter(mode = 'all', recordToLog = false) {
+      if (!state.character) {
+        state.character = generateRandomCharacter(null, 'all');
+      } else if (mode === 'all') {
+        if (!state.locks.charName) {
+          state.character = generateRandomCharacter(state.character, 'name');
+        }
+        if (!state.locks.charLook) {
+          state.character = generateRandomCharacter(state.character, 'look');
+        }
+      } else if (mode === 'name') {
+        state.character = generateRandomCharacter(state.character, 'name');
+      } else if (mode === 'look') {
+        state.character = generateRandomCharacter(state.character, 'look');
+      }
+
+      const c = state.character;
+      const seedObj = SECRET_SEEDS.find((s) => s.id === state.world.seedId) || SECRET_SEEDS[0];
+      const chalObj = STREAM_CHALLENGES.find((ch) => ch.id === state.world.challengeId) || STREAM_CHALLENGES[0];
+
+      charDisplayName.textContent = c.name;
+      charSubSummary.textContent = `${c.gender} • ${c.clothing.name}`;
+      renderTerrariaCharacterCanvas(charPreviewCanvas, c);
+
+      const summaryRows = [
+        { label: 'Content Mod', value: state.selectedMod ? state.selectedMod.name : '—', highlight: true },
+        { label: 'Class', value: state.selectedClass ? state.selectedClass.name : '—', highlight: true },
+        { label: 'Difficulty', value: getFormattedDifficultyString(), highlight: true },
+        { label: 'World', value: `${state.world.size} • ${state.world.evil}`, highlight: true },
+        { label: 'World Seed', value: seedObj.isSecret ? `${seedObj.name} (${seedObj.seed})` : 'Standard Seed' },
+        { label: 'Stream Stakes', value: chalObj.name },
+        { label: 'Character Name', value: c.name },
+        { label: 'Gender', value: c.gender },
+        { label: 'Clothing Style', value: c.clothing.name },
+        { label: 'Hair Type', value: c.hairLabel },
+        { label: 'Hair Color', value: c.hairColor.name, swatch: c.hairColor.hex },
+        { label: 'Eye Color', value: c.eyeColor.name, swatch: c.eyeColor.hex },
+        { label: 'Skin Color', value: c.skinColor.name, swatch: c.skinColor.hex },
+        { label: 'Shirt Color', value: c.shirtColor.name, swatch: c.shirtColor.hex },
+        { label: 'Undershirt Color', value: c.undershirtColor.name, swatch: c.undershirtColor.hex },
+        { label: 'Pants Color', value: c.pantsColor.name, swatch: c.pantsColor.hex },
+        { label: 'Shoe Color', value: c.shoeColor.name, swatch: c.shoeColor.hex }
+      ];
+
+      runSummaryList.innerHTML = summaryRows.map((row) => {
+        const valueColor = row.highlight ? 'text-[#ffe680] font-bold' : 'text-white';
+        const rowSpanClass = row.label === 'Shoe Color' ? 'sm:col-span-2' : '';
+
+        if (row.swatch) {
+          const terrariaHex = row.swatch.toUpperCase();
+          return `
+            <li class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded bg-[#161f45]/95 border border-[#2c3b73] ${rowSpanClass}">
+              <span class="text-[11px] text-[#9fb1eb] shrink-0 leading-snug">${row.label}:</span>
+              <button type="button" data-copy-hex="${terrariaHex}" data-color-label="${row.label}" title="Click to copy ${terrariaHex} for Terraria" class="color-copy-btn text-[11px] sm:text-xs text-white flex items-center justify-end text-right flex-wrap gap-1.5 leading-snug">
+                <span class="color-swatch" style="background:${row.swatch}"></span>
+                <span>${row.value}</span>
+                <span class="text-[10px] text-[#ffe680] font-mono">${terrariaHex}</span>
+              </button>
+            </li>
+          `;
+        }
+
+        return `
+          <li class="flex items-start justify-between gap-2 px-2.5 py-1.5 rounded bg-[#161f45]/95 border border-[#2c3b73] ${rowSpanClass}">
+            <span class="text-[11px] text-[#9fb1eb] shrink-0 leading-snug">${row.label}:</span>
+            <span class="text-[11px] sm:text-xs ${valueColor} flex items-center justify-end text-right flex-wrap break-words leading-snug">
+              <span>${row.value}</span>
+            </span>
+          </li>
+        `;
+      }).join('');
+
+      // Attach click-to-copy listeners for every Terraria color code
+      runSummaryList.querySelectorAll('.color-copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const hexCode = btn.dataset.copyHex;
+          const colorLabel = btn.dataset.colorLabel;
+          copyTextToClipboard(hexCode, `Copied ${colorLabel}: ${hexCode}`);
+        });
+      });
+
+      if (recordToLog && state.selectedMod && state.selectedClass) {
+        addHistoryEntry(state.selectedMod, state.selectedClass, c);
+      }
+    }
+
+    /**
+     * Generates and downloads a crisp Terraria-framed PNG Run Card for Stream/Discord
+     */
+    function exportRunCardPng() {
+      if (!state.selectedMod || !state.selectedClass || !state.character) return;
+      sfx.playWinFanfare(false);
+
+      const c = state.character;
+      const seedObj = SECRET_SEEDS.find((s) => s.id === state.world.seedId) || SECRET_SEEDS[0];
+      const chalObj = STREAM_CHALLENGES.find((ch) => ch.id === state.world.challengeId) || STREAM_CHALLENGES[0];
+
+      const card = document.createElement('canvas');
+      card.width = 720;
+      card.height = 420;
+      const ctx = card.getContext('2d');
+
+      // Deep Terraria Blue Frame
+      ctx.fillStyle = '#0b0f22';
+      ctx.fillRect(0, 0, card.width, card.height);
+
+      const grad = ctx.createLinearGradient(0, 0, 0, card.height);
+      grad.addColorStop(0, '#1f2850');
+      grad.addColorStop(1, '#111733');
+      ctx.fillStyle = grad;
+      ctx.fillRect(10, 10, card.width - 20, card.height - 20);
+
+      // Gold Outer & Inner Borders
+      ctx.strokeStyle = '#f2c94c';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(10, 10, card.width - 20, card.height - 20);
+      ctx.strokeStyle = '#576ec2';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(18, 18, card.width - 36, card.height - 36);
+
+      // Header Banner
+      ctx.fillStyle = '#ffe680';
+      ctx.font = 'bold 20px "Silkscreen", monospace';
+      ctx.fillText('TERRARIA FATE SPINNER — RUN CARD', 34, 52);
+
+      ctx.strokeStyle = '#2d3b75';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(34, 66);
+      ctx.lineTo(card.width - 34, 66);
+      ctx.stroke();
+
+      // Left Character Portrait Box
+      ctx.fillStyle = '#0e142e';
+      ctx.fillRect(34, 84, 176, 224);
+      ctx.strokeStyle = '#f2c94c';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(34, 84, 176, 224);
+
+      // Draw Character Sprite inside Portrait Box
+      const tempSprite = document.createElement('canvas');
+      tempSprite.width = 144;
+      tempSprite.height = 160;
+      renderTerrariaCharacterCanvas(tempSprite, c);
+      ctx.drawImage(tempSprite, 50, 96);
+
+      ctx.fillStyle = '#ffe680';
+      ctx.font = 'bold 16px "Silkscreen", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(c.name, 122, 276);
+      ctx.fillStyle = '#cbd5f5';
+      ctx.font = '12px "Silkscreen", monospace';
+      ctx.fillText(`${c.gender} • Style ${c.clothing.id}`, 122, 296);
+      ctx.textAlign = 'left';
+
+      // Right Run Details Columns
+      const rows = [
+        ['CONTENT MOD:', state.selectedMod.name, '#ffe680'],
+        ['CLASS:', state.selectedClass.name, '#55efc4'],
+        ['DIFFICULTY:', getFormattedDifficultyString(), '#ffe680'],
+        ['WORLD:', `${state.world.size} • ${state.world.evil}`, '#ffffff'],
+        ['SEED:', seedObj.isSecret ? `${seedObj.name} (${seedObj.seed})` : 'Standard Seed', '#74b9ff'],
+        ['STAKES:', chalObj.name, '#fab1a0'],
+        ['HAIR:', `${c.hairLabel} (${c.hairColor.hex.toUpperCase()})`, '#cbd5f5'],
+        ['OUTFIT:', `Shirt ${c.shirtColor.hex.toUpperCase()} • Pants ${c.pantsColor.hex.toUpperCase()}`, '#cbd5f5']
+      ];
+
+      let ry = 106;
+      rows.forEach(([label, val, col]) => {
+        ctx.fillStyle = '#8fa2de';
+        ctx.font = 'bold 12px "Silkscreen", monospace';
+        ctx.fillText(label, 232, ry);
+
+        ctx.fillStyle = col;
+        ctx.font = 'bold 13px "Silkscreen", monospace';
+        ctx.fillText(val, 365, ry);
+        ry += 28;
+      });
+
+      // Color Swatch Strip at Bottom
+      const swatches = [
+        ['Hair', c.hairColor.hex],
+        ['Eyes', c.eyeColor.hex],
+        ['Skin', c.skinColor.hex],
+        ['Shirt', c.shirtColor.hex],
+        ['Under', c.undershirtColor.hex],
+        ['Pants', c.pantsColor.hex],
+        ['Shoes', c.shoeColor.hex]
+      ];
+      let sx = 34;
+      swatches.forEach(([sLabel, hex]) => {
+        ctx.fillStyle = hex;
+        ctx.fillRect(sx, 334, 22, 22);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(sx, 334, 22, 22);
+
+        ctx.fillStyle = '#cbd5f5';
+        ctx.font = '10px "Silkscreen", monospace';
+        ctx.fillText(sLabel, sx + 28, 344);
+        ctx.fillStyle = '#ffe680';
+        ctx.fillText(hex.toUpperCase(), sx + 28, 356);
+        sx += 94;
+      });
+
+      // Trigger PNG Download
+      const link = document.createElement('a');
+      const safeName = c.name.toLowerCase().replace(/[^a-z0-9]/g, '_');
+      link.download = `terraria_run_${safeName}_${state.selectedMod.id}.png`;
+      link.href = card.toDataURL('image/png');
+      link.click();
+
+      copyFeedbackMsg.textContent = 'Run Card PNG Downloaded!';
+      copyFeedbackMsg.classList.add('text-[#ffe680]');
+      setTimeout(() => {
+        copyFeedbackMsg.textContent = 'Click any color to copy #HEX';
+        copyFeedbackMsg.classList.remove('text-[#ffe680]');
+      }, 2400);
+    }
+
+    let copyToastTimer = null;
+    function copyTextToClipboard(text, message = 'Copied!') {
+      sfx.playClick();
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        copyFeedbackMsg.textContent = message;
+        copyFeedbackMsg.classList.add('text-[#ffe680]');
+        if (copyToastTimer) clearTimeout(copyToastTimer);
+        copyToastTimer = setTimeout(() => {
+          copyFeedbackMsg.textContent = 'Click any color to copy #HEX';
+          copyFeedbackMsg.classList.remove('text-[#ffe680]');
+        }, 2000);
+      } catch (err) {
+        // Ignore copy failure gracefully
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function addHistoryEntry(mod, cls, char) {
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      state.history.unshift({
+        modName: mod.name,
+        modColor: mod.color,
+        className: cls.name,
+        classAccent: cls.accent,
+        difficultyStr: getFormattedDifficultyString(),
+        worldStr: `${state.world.size} ${state.world.evil}`,
+        charName: char ? char.name : '',
+        charGender: char ? char.gender : '',
+        time: timeStr
+      });
+      titleHistoryCount.textContent = state.history.length;
+      navHistoryCount.textContent = state.history.length;
+      renderHistory();
+    }
+
+    function renderHistory() {
+      if (state.history.length === 0) {
+        historyList.innerHTML = '';
+        historyList.appendChild(emptyHistoryMsg);
+        return;
+      }
+
+      historyList.innerHTML = '';
+      state.history.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = 'flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-[#0f1530]/90 border border-[#2c3b73]';
+
+        const charHtml = item.charName
+          ? `<span class="text-xs px-2 py-0.5 rounded bg-[#1b254f] text-[#cbd5f5] border border-[#4b5d9e]/50">👤 ${item.charName} (${item.charGender})</span>`
+          : '';
+        const worldHtml = item.difficultyStr
+          ? `<span class="text-xs px-2 py-0.5 rounded bg-[#231d12] text-[#ffe680] border border-[#f2c94c]/40">⚔️ ${item.difficultyStr} • ${item.worldStr}</span>`
+          : '';
+
+        row.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-pixel-header text-[10px] text-[#8fa2de]">#${state.history.length - index}</span>
+            <span class="px-2 py-0.5 rounded text-xs font-bold text-white border border-black/50" style="background:${item.modColor}">
+              ${item.modName}
+            </span>
+            <span class="text-[#ffe680] font-bold">➔</span>
+            <span class="font-pixel-sub text-sm font-bold" style="color:${item.classAccent}">
+              ${item.className}
+            </span>
+            ${worldHtml}
+            ${charHtml}
+          </div>
+          <span class="font-pixel-body text-base text-[#8fa2de]">${item.time}</span>
+        `;
+        historyList.appendChild(row);
+      });
+    }
+
+    // Spin Triggers & Control Locking
+    function setControlsBusy(busy) {
+      spinModBtn.disabled = busy;
+      modSelectDropdown.disabled = busy;
+      proceedToClassBtn.disabled = busy;
+      spinClassBtn.disabled = busy;
+      classSelectDropdown.disabled = busy;
+      proceedToWorldBtn.disabled = busy;
+      rerollClassBtn.disabled = busy;
+      backBtn.disabled = busy;
+    }
+
+    async function triggerModSpin() {
+      if (modWheel.isSpinning || classWheel.isSpinning) return;
+      if (state.locks.mod && state.selectedMod) {
+        sfx.playClick();
+        stage1Status.textContent = 'MOD IS LOCKED 🔒';
+        return;
+      }
+      if (state.autoAdvanceTimer) {
+        clearTimeout(state.autoAdvanceTimer);
+        state.autoAdvanceTimer = null;
+      }
+      setControlsBusy(true);
+      proceedToClassBtn.classList.add('hidden');
+      stage1Status.textContent = 'SPINNING...';
+      stage1Status.className = 'font-pixel-sub text-xs text-[#ffe680]';
+      await modWheel.spin();
+      setControlsBusy(false);
+    }
+
+    async function triggerClassSpin() {
+      if (!state.selectedMod || modWheel.isSpinning || classWheel.isSpinning) return;
+      if (state.locks.cls && state.selectedClass) {
+        sfx.playClick();
+        return;
+      }
+      if (state.autoAdvanceTimer) {
+        clearTimeout(state.autoAdvanceTimer);
+        state.autoAdvanceTimer = null;
+      }
+      setControlsBusy(true);
+      resultBanner.classList.add('hidden');
+      stage2SpinFooter.classList.remove('hidden');
+      selectedClassLabel.textContent = 'SPINNING...';
+      await classWheel.spin();
+      setControlsBusy(false);
+    }
+
+    function updateMuteUI() {
+      document.querySelectorAll('.mute-label').forEach((el) => {
+        if (el.closest('#titleMuteBtn')) {
+          el.textContent = sfx.muted ? '🔇 SOUND: OFF' : '🔊 SOUND: ON';
+        } else {
+          el.textContent = sfx.muted ? '🔇 OFF' : '🔊 ON';
+        }
+      });
+    }
+
+    // Navigation & Button Event Listeners
+    startRunBtn.addEventListener('click', () => {
+      sfx.playClick();
+      showScreen('mod');
+    });
+
+    [titleObsBtn, navObsBtn].forEach((btn) => {
+      btn.addEventListener('click', toggleObsMode);
+    });
+
+    backBtn.addEventListener('click', () => {
+      if (modWheel.isSpinning || classWheel.isSpinning) return;
+      sfx.playClick();
+      if (state.currentScreen === 'character') {
+        showScreen('world');
+      } else if (state.currentScreen === 'world') {
+        showScreen('class');
+      } else if (state.currentScreen === 'class') {
+        showScreen('mod');
+      } else {
+        showScreen('title');
+      }
+    });
+
+    proceedToClassBtn.addEventListener('click', () => {
+      if (!state.selectedMod || modWheel.isSpinning) return;
+      sfx.playClick();
+      showScreen('class');
+    });
+
+    proceedToWorldBtn.addEventListener('click', () => {
+      if (!state.selectedClass || classWheel.isSpinning) return;
+      sfx.playClick();
+      showScreen('world');
+    });
+
+    proceedToCharBtn.addEventListener('click', () => {
+      if (!state.selectedClass || classWheel.isSpinning) return;
+      sfx.playClick();
+      if (!state.character) {
+        rollAndRenderCharacter('all', false);
+      }
+      showScreen('character');
+    });
+
+    spinModBtn.addEventListener('click', triggerModSpin);
+    spinClassBtn.addEventListener('click', triggerClassSpin);
+    rerollClassBtn.addEventListener('click', triggerClassSpin);
+
+    classSelectDropdown.addEventListener('change', (e) => {
+      const chosenClassName = e.target.value;
+      if (!chosenClassName || !state.selectedMod || modWheel.isSpinning || classWheel.isSpinning) return;
+      const chosenCls = state.selectedMod.classes.find((c) => c.name === chosenClassName);
+      if (chosenCls) {
+        sfx.playClick();
+        handleClassSelected(chosenCls, false);
+      }
+    });
+
+    // Stage 4 Character Randomize & Action Buttons
+    rerollCharBtn.addEventListener('click', () => {
+      sfx.playWinFanfare(false);
+      rollAndRenderCharacter('all', false);
+    });
+
+    rerollNameBtn.addEventListener('click', () => {
+      if (state.locks.charName) {
+        sfx.playClick();
+        return;
+      }
+      sfx.playClick();
+      rollAndRenderCharacter('name', false);
+    });
+
+    rerollLookBtn.addEventListener('click', () => {
+      if (state.locks.charLook) {
+        sfx.playClick();
+        return;
+      }
+      sfx.playClick();
+      rollAndRenderCharacter('look', false);
+    });
+
+    saveAndFinishBtn.addEventListener('click', () => {
+      if (!state.selectedMod || !state.selectedClass || !state.character) return;
+      sfx.playWinFanfare(true);
+      addHistoryEntry(state.selectedMod, state.selectedClass, state.character);
+      copyFeedbackMsg.textContent = 'Saved to Adventure Log ✓';
+      copyFeedbackMsg.classList.add('text-[#ffe680]');
+      setTimeout(() => {
+        copyFeedbackMsg.textContent = 'Click any color to copy #HEX';
+        copyFeedbackMsg.classList.remove('text-[#ffe680]');
+      }, 2200);
+    });
+
+    newRunFromCharBtn.addEventListener('click', () => {
+      sfx.playClick();
+      showScreen('mod');
+    });
+
+    downloadCardBtn.addEventListener('click', exportRunCardPng);
+
+    copyRunBtn.addEventListener('click', () => {
+      if (!state.selectedMod || !state.selectedClass || !state.character) return;
+      const c = state.character;
+      const seedObj = SECRET_SEEDS.find((s) => s.id === state.world.seedId) || SECRET_SEEDS[0];
+      const chalObj = STREAM_CHALLENGES.find((ch) => ch.id === state.world.challengeId) || STREAM_CHALLENGES[0];
+      const summaryText = [
+        `=== TERRARIA PLAYTHROUGH ROLL ===`,
+        `Content Mod: ${state.selectedMod.name}`,
+        `Class: ${state.selectedClass.name}`,
+        `Difficulty: ${getFormattedDifficultyString()}`,
+        `World: ${state.world.size} • ${state.world.evil}`,
+        `Seed: ${seedObj.isSecret ? `${seedObj.name} (${seedObj.seed})` : 'Standard Seed'}`,
+        `Stream Stakes: ${chalObj.name}`,
+        `Character Name: ${c.name}`,
+        `Gender: ${c.gender}`,
+        `Clothing Style: ${c.clothing.name}`,
+        `Hair Type: ${c.hairLabel}`,
+        `Hair Color: ${c.hairColor.name} (${c.hairColor.hex.toUpperCase()})`,
+        `Eye Color: ${c.eyeColor.name} (${c.eyeColor.hex.toUpperCase()})`,
+        `Skin Color: ${c.skinColor.name} (${c.skinColor.hex.toUpperCase()})`,
+        `Shirt Color: ${c.shirtColor.name} (${c.shirtColor.hex.toUpperCase()})`,
+        `Undershirt Color: ${c.undershirtColor.name} (${c.undershirtColor.hex.toUpperCase()})`,
+        `Pants Color: ${c.pantsColor.name} (${c.pantsColor.hex.toUpperCase()})`,
+        `Shoe Color: ${c.shoeColor.name} (${c.shoeColor.hex.toUpperCase()})`
+      ].join('\n');
+
+      copyTextToClipboard(summaryText, 'Full Loadout Copied!');
+    });
+
+    [titleMuteBtn, navMuteBtn].forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sfx.toggleMute();
+        updateMuteUI();
+        if (!sfx.muted) sfx.playClick();
+      });
+    });
+
+    // Adventure Log Modal Controls
+    [titleHistoryBtn, navHistoryBtn].forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sfx.playClick();
+        historyModal.classList.remove('screen-hidden');
+      });
+    });
+
+    closeHistoryBtn.addEventListener('click', () => {
+      sfx.playClick();
+      historyModal.classList.add('screen-hidden');
+    });
+
+    historyModal.addEventListener('click', (e) => {
+      if (e.target === historyModal) {
+        sfx.playClick();
+        historyModal.classList.add('screen-hidden');
+      }
+    });
+
+    clearHistoryBtn.addEventListener('click', () => {
+      sfx.playClick();
+      state.history = [];
+      titleHistoryCount.textContent = '0';
+      navHistoryCount.textContent = '0';
+      renderHistory();
+    });
+
+    // Boot Application on Title Screen
+    window.addEventListener('DOMContentLoaded', () => {
+      initTerrariaBackdrop();
+      initLockControls();
+      initWorldControls();
+      renderModDropdown();
+      showScreen('title');
+    });
+  </script>
+</body>
+</html>
